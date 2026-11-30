@@ -7,7 +7,7 @@ Claude Code·Codex 플러그인 마켓플레이스. 프론트엔드 개발과 Cl
 
 ## Codex 지원
 
-14개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
+16개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
 격리된 작업이 필요하면 에이전트 18개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
 [Codex 설치·갱신·지원 범위](docs/codex.md)를 참고한다. `claude-code-docs-plugin`은
 Codex에서 실행해도 Claude Code 정의를 관리하는 도구다.
@@ -45,6 +45,8 @@ Claude Code 안에서 두 줄이면 끝이다.
 | [`script-flow-docs-plugin`](plugins/script-flow-docs-plugin/) | 스크립트 실행 흐름 Mermaid 문서(FLOW.md) 작성·동기화 | 스킬 1 |
 | [`browser-verify-plugin`](plugins/browser-verify-plugin/) | 실행 중인 화면을 임시 Chrome 으로 점검(키보드·포커스·폭별 넘침·layout shift) | 스킬 1 |
 | [`learning-coach-plugin`](plugins/learning-coach-plugin/) | 목표 중심 학습·예시 코드·Mermaid·시험·복습·Notion 인계 절차 | 스킬 1 |
+| [`krds-style-plugin`](plugins/krds-style-plugin/) | KRDS(정부 디자인시스템) 디자인 스타일 9종 명세·적용·검수 | 스킬 9 |
+| [`krds-component-plugin`](plugins/krds-component-plugin/) | KRDS(정부 디자인시스템) 컴포넌트 46종 명세·적용·검수 | 스킬 47 |
 
 각 플러그인의 변경 내역은 해당 디렉터리의 `CHANGELOG.md` 에 있다.
 

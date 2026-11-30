@@ -75,6 +75,16 @@
       "description": "목표 중심 개인 학습을 예시 코드·Mermaid·마무리 시험·복습으로 진행하고 프로젝트 기록과 Notion 인계를 관리하는 플러그인"
     },
     {
+      "name": "krds-style-plugin",
+      "source": "./plugins/krds-style-plugin",
+      "description": "KRDS(범정부 UI/UX 디자인시스템) 디자인 스타일 9종(스타일 소개·색상·타이포그래피·형태·레이아웃·아이콘·엘리베이션·선명한 화면 모드·디자인 토큰)을 항목별 스킬로 명세하고 화면 설계·구현·검수에 적용하는 플러그인"
+    },
+    {
+      "name": "krds-component-plugin",
+      "source": "./plugins/krds-component-plugin",
+      "description": "KRDS(범정부 UI/UX 디자인시스템) 컴포넌트 46종(아이덴티티·탐색·레이아웃·표현·액션·선택·피드백·도움·입력·설정·콘텐츠)을 컴포넌트별 스킬로 명세하고 용례·구조·사용성·접근성·키보드 상호작용 기준으로 화면 설계·구현·검수에 적용하는 플러그인"
+    },
+    {
       "name": "requirements-definition-plugin",
       "source": "./third-party/requirements-definition-plugin",
       "description": "[외부] 구현 전에 요구를 정의하는 플러그인 — 요구가 모호하면 한 번에 하나씩 묻는 인터뷰로 의도를 확정하고(interview-me), 코드 작성 전에 명세를 작성한다(spec-driven-development). 원본 addyosmani/agent-skills(MIT)를 수정 없이 제공한다"

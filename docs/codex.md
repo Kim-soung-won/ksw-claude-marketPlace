@@ -1,6 +1,6 @@
 # Codex 설치·지원 범위
 
-이 저장소의 14개 플러그인과 외부 스킬 플러그인 1개(`third-party/`)는 Claude Code와 Codex 카탈로그에 함께 등록되어 있다.
+이 저장소의 16개 플러그인과 외부 스킬 플러그인 1개(`third-party/`)는 Claude Code와 Codex 카탈로그에 함께 등록되어 있다.
 Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업이 필요하면 커스텀 에이전트를
 추가 등록한다. 카탈로그에 등록되었다는 사실과 실제 앱에서의 호출 검증은 구분한다.
 
@@ -22,6 +22,8 @@ Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업�
 | script-flow-docs-plugin | script-flow-docs | 0 |
 | browser-verify-plugin | browser-verify | 0 |
 | learning-coach-plugin | learning-coach | 0 |
+| krds-style-plugin | krds-style-overview, krds-color, krds-typography, krds-shape, krds-layout, krds-icon, krds-elevation, krds-high-contrast-mode, krds-design-token | 0 |
+| krds-component-plugin | krds-component-overview 외 컴포넌트별 46개(krds-button 등) | 0 |
 | requirements-definition-plugin (외부, `third-party/`) | interview-me, spec-driven-development | 0 |
 
 `claude-code-docs-plugin`은 Codex에서 **Claude Code용 정의**를 관리한다. Codex 자체의
