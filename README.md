@@ -7,8 +7,8 @@ Claude Code·Codex 플러그인 마켓플레이스. 프론트엔드 개발과 Cl
 
 ## Codex 지원
 
-16개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
-격리된 작업이 필요하면 에이전트 18개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
+15개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
+격리된 작업이 필요하면 에이전트 17개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
 [Codex 설치·갱신·지원 범위](docs/codex.md)를 참고한다. `claude-code-docs-plugin`은
 Codex에서 실행해도 Claude Code 정의를 관리하는 도구다.
 
@@ -38,7 +38,6 @@ Claude Code 안에서 두 줄이면 끝이다.
 | [`wiki-manager-plugin`](plugins/wiki-manager-plugin/) | Obsidian 캡처·결정화·프로젝트 등록·위키링크 | 에이전트 1 · 스킬 4 · Claude 커맨드 3 |
 | [`mfe-architecture-plugin`](plugins/mfe-architecture-plugin/) | MF 설정·경계·런타임 진단·Remote 계약 | 에이전트 2 · 스킬 3 |
 | [`ui-template-manage-plugin`](plugins/ui-template-manage-plugin/) | 공용 컴포넌트 인터페이스 문서화 | 에이전트 1 · 스킬 1 |
-| [`planning-plugin`](plugins/planning-plugin/) | 기존 코드 변경 계획 JSON 수립 | 에이전트 1 · 스킬 1 |
 | [`agent-factory-plugin`](plugins/agent-factory-plugin/) | 커밋 세션 캡처·피드백·Observer 조회 | 에이전트 1 · 스킬 1 · 훅·MCP |
 | [`module-federation-official-plugin`](plugins/module-federation-official-plugin/) | 공식 Module Federation 통합 스킬 | 스킬 1 |
 | [`architecture-manage-plugin`](plugins/architecture-manage-plugin/) | C4 모델링·동기화·브리핑 | 에이전트 1 · 스킬 3 |

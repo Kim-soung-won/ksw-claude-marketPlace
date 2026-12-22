@@ -101,18 +101,6 @@
       "category": "Productivity"
     },
     {
-      "name": "planning-plugin",
-      "source": {
-        "source": "local",
-        "path": "./plugins/planning-plugin"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
       "name": "ui-template-manage-plugin",
       "source": {
         "source": "local",

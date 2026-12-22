@@ -1,6 +1,6 @@
 # Codex 설치·지원 범위
 
-이 저장소의 16개 플러그인과 외부 스킬 플러그인 1개(`third-party/`)는 Claude Code와 Codex 카탈로그에 함께 등록되어 있다.
+이 저장소의 15개 플러그인과 외부 스킬 플러그인 1개(`third-party/`)는 Claude Code와 Codex 카탈로그에 함께 등록되어 있다.
 Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업이 필요하면 커스텀 에이전트를
 추가 등록한다. 카탈로그에 등록되었다는 사실과 실제 앱에서의 호출 검증은 구분한다.
 
@@ -11,7 +11,6 @@ Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업�
 | frontend-support-plugin | 설계·테스트 규약 8개 + frontend-workflows | 3 |
 | domain-knowledge-plugin | domain-knowledge | 2 |
 | ui-template-manage-plugin | component-documentation | 1 |
-| planning-plugin | change-planning | 1 |
 | wiki-manager-plugin | wiki-knowledge, wiki-log, wiki-ingest, wiki-new-project | 1 |
 | mfe-architecture-plugin | mfe-boundary-design, mfe-runtime-troubleshooting, mfe-workflows | 2 |
 | module-federation-official-plugin | mf | 0 |
@@ -50,20 +49,20 @@ Python 3가 필요하다. 실제로 작업할 프로젝트를 지정한다. 아�
 
 ```bash
 python3 scripts/install-codex-agents.py --project /path/to/project
-python3 scripts/install-codex-agents.py --project /path/to/project --plugin planning-plugin
+python3 scripts/install-codex-agents.py --project /path/to/project --plugin architecture-manage-plugin
 python3 scripts/install-codex-agents.py --project /path/to/project --plugin domain-knowledge-plugin --plugin mfe-architecture-plugin
 python3 scripts/install-codex-agents.py --project /path/to/project --all
 ```
 
 확인 후 같은 명령에 `--write`를 붙이면 대상 `.codex/agents/`에 TOML을 등록한다.
-옵션을 생략하면 기존 동작대로 frontend 에이전트 3개, `--all`은 총 18개를 등록한다.
+옵션을 생략하면 기존 동작대로 frontend 에이전트 3개, `--all`은 총 17개를 등록한다.
 스킬 전용 플러그인은 에이전트 파일을 만들지 않는다. 기존 파일과 내용이 다르면 어느
 파일도 쓰기 전에 중단한다. 동일 내용으로 재실행할 수 있다.
 
 원본 체크아웃의 절대 경로가 등록 파일에 들어가므로 체크아웃을 유지하고 개인 경로가
 포함된 생성 TOML은 커밋하지 않는다. 팀원은 각자 등록 명령을 실행한다.
 기존 버전의 등록 파일이 있으면 내용을 비교·보관한 뒤 해당 파일을 정리하고 재등록한다.
-모델은 세션 설정을 상속한다. 감사·계획·브리핑은 읽기 전용이며 작성 역할은 workspace-write다.
+모델은 세션 설정을 상속한다. 감사·브리핑은 읽기 전용이며 작성 역할은 workspace-write다.
 프로젝트를 신뢰하고 새 세션에서 에이전트를 호출한다.
 
 스킬 진입점은 에이전트 미등록 시 원본 업무 절차를 직접 실행할 수 있다.
@@ -72,7 +71,6 @@ python3 scripts/install-codex-agents.py --project /path/to/project --all
 ## 사용 예
 
 - `domain-knowledge 스킬로 이 주문 API 명세를 프로젝트 스킬로 기록해줘.`
-- `change-planner를 사용해 이 변경의 계획 JSON을 만들어줘.`
 - `wiki-log로 지금 대화를 Daily Note에 기록해줘.`
 - `wiki-new-project로 vault에 새 프로젝트를 등록해줘.`
 - `remote-contract-manager로 이 Remote의 exposes 계약을 정리해줘.`

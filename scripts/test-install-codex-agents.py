@@ -37,8 +37,8 @@ class InstallTests(unittest.TestCase):
             self.assertIn('\n', data['developer_instructions'])
 
     def test_selection_and_collision_is_all_or_nothing(self):
-        self.run_install('--plugin','planning-plugin','--write')
-        file=self.project / '.codex/agents/change-planner.toml'
+        self.run_install('--plugin','architecture-manage-plugin','--write')
+        file=self.project / '.codex/agents/c4-schema-reader.toml'
         self.assertIn('"read-only"', file.read_text())
         file.write_text('user content\n')
         self.run_install('--all','--write',success=False)
