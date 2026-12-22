@@ -1,10 +1,13 @@
 ---
 id: ADR-002
 topicId: execution-boundary
-scope: architecture-manage-plugin
-status: accepted
+scope:
+  projectId: architecture-manage-plugin
+status: Accepted
 acceptedAt: 2026-12-15
 recordedAt: 2026-12-14
+decision: |-
+  CLI는 변경 수집, 변경 경로와 의존성 차이에 따른 규칙 기반 분류, 후보 저장, 중복 제거, 검증과 재실행을 담당한다. Agent는 대화 중 확인한 근거를 즉시 저장하고, 후보를 해석해 필요한 질문과 ADR 초안을 작성한다. 초기 CLI는 별도 모델 API나 상시 프로세스 없이 동작하도록 한다.
 ---
 
 # ADR-002 · Agent와 로컬 CLI의 책임을 분리한다
@@ -12,10 +15,6 @@ recordedAt: 2026-12-14
 ## 맥락
 
 Agent 세션은 예고 없이 종료될 수 있다. 파일 변경은 다시 찾을 수 있어도 대화에만 나온 선택 이유는 코드만으로 확정하기 어렵다.
-
-## 결정
-
-CLI는 변경 수집, 변경 경로와 의존성 차이에 따른 규칙 기반 분류, 후보 저장, 중복 제거, 검증과 재실행을 담당한다. Agent는 대화 중 확인한 근거를 즉시 저장하고, 후보를 해석해 필요한 질문과 ADR 초안을 작성한다. 초기 CLI는 별도 모델 API나 상시 프로세스 없이 동작하도록 한다.
 
 ## 검토한 대안
 
@@ -31,6 +30,6 @@ CLI는 변경 수집, 변경 경로와 의존성 차이에 따른 규칙 기반 
 
 ## 관련 근거
 
-[ADR-001](001-extend-plugin.md) · [기존 Node 검증기](../../plugins/architecture-manage-plugin/schema/validate.mjs)
+[ADR-001](ADR-001-extend-plugin.md) · [기존 Node 검증기](../../plugins/architecture-manage-plugin/schema/validate.mjs)
 
 [결정 목록](README.md)

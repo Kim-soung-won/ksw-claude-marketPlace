@@ -1,9 +1,12 @@
 ---
 id: ADR-001
 topicId: plugin-boundary
-scope: architecture-manage-plugin
-status: accepted
+scope:
+  projectId: architecture-manage-plugin
+status: Accepted
 recordedAt: 2026-12-14
+decision: |-
+  기존 architecture-manage-plugin을 ADR 관리의 확장 지점으로 채택한다. 변경 감지 결과는 공유하되 C4 갱신과 ADR 검토의 처리 결과를 각각 관리한다. 첫 적용 대상은 이 플러그인 자체의 설계 기록이다.
 ---
 
 # ADR-001 · 기존 Architecture Manage 플러그인을 확장한다
@@ -11,10 +14,6 @@ recordedAt: 2026-12-14
 ## 맥락
 
 코드 변경에 따른 C4 갱신이 누락되어 사용자가 직접 갱신을 요청하는 경우가 있었다. ADR도 같은 코드 변경에서 영향을 받는다. 현재 0.6.0에는 C4 모델 생성과 동기화 스킬, 모델 해석 절차, JSON 검증기가 있다.
-
-## 결정
-
-기존 architecture-manage-plugin을 ADR 관리의 확장 지점으로 채택한다. 변경 감지 결과는 공유하되 C4 갱신과 ADR 검토의 처리 결과를 각각 관리한다. 첫 적용 대상은 이 플러그인 자체의 설계 기록이다.
 
 ## 검토한 대안
 

@@ -1,10 +1,16 @@
 ---
 id: ADR-006
 topicId: review-anchor-resolution
-scope: architecture-manage-plugin
-status: accepted
+scope:
+  projectId: architecture-manage-plugin
+status: Accepted
 acceptedAt: 2026-12-22
 recordedAt: 2026-12-22
+decision: |-
+  - **Review 시작과 채택을 분리한다.** 현행 판본이 모호하면 `review start`는 기준 판본(`base_revision_id`) 없이 Review를 열고 결과에 `needsReview: true`를 표시한다. 같은 질문과 범위의 기존 Review가 있으면 그 ID를 그대로 재사용한다. `sync apply`도 같은 동작을 따른다.
+  - **`review adopt`는 모호한 상태에서 계속 거부한다.** 현행 판본을 확인하지 않은 자동 확정을 막기 위해서다. 원인을 원문으로 확인하고 해소한 뒤에 채택한다.
+  - **같은 프로젝트의 폐기는 확정한다.** 효력일이 확정된 `retires` 판본이 선택되면 대상 결정의 selection은 `retired`다. `har context`는 이 결정을 전달 대상과 보류 목록에서 모두 뺀다. 폐기된 Topic에서 Review를 시작하면 기준 판본이 없는 새 검토로 열린다.
+  - **폐기를 판단할 수 없으면 여전히 보류한다.** 폐기 판본의 효력일이 없거나 폐기 대상이 다른 결정으로도 대체됐으면 needs_review로 둔다.
 ---
 
 # ADR-006 · 현행 판본이 모호해도 Review는 열고, 같은 프로젝트의 폐기는 확정한다
@@ -20,13 +26,6 @@ HAR 82건과 플러그인 구현을 대조한 결과 두 가지 문제가 확인
 
    `sync apply`도 새 후보를 만들 때 같은 경로를 사용한다. 그래서 한 건이라도 실패하면 트랜잭션 전체가 롤백되고 검토 지점도 넘어가지 않았다. 승인된 예외는 재승인 없이 적용한다는 HAR-003과 맞지 않았다. 감지한 설계 후보를 빠짐없이 남긴다는 HAR-011·079의 목적과도 맞지 않았다.
 2. 같은 프로젝트 안에서 `retires`로 폐기한 결정이 "폐기됨"으로 계산되지 않았다. 조회와 `har context`에서 계속 needs_review로 남았다. 폐기를 제대로 기록해도 Agent는 매번 수동 검토로 안내받았다. 이는 HAR-044와 맞지 않았다. 폐기를 계산하는 경로는 공통 결정의 FOLLOW 철회에만 있었다.
-
-## 결정
-
-- **Review 시작과 채택을 분리한다.** 현행 판본이 모호하면 `review start`는 기준 판본(`base_revision_id`) 없이 Review를 열고 결과에 `needsReview: true`를 표시한다. 같은 질문과 범위의 기존 Review가 있으면 그 ID를 그대로 재사용한다. `sync apply`도 같은 동작을 따른다.
-- **`review adopt`는 모호한 상태에서 계속 거부한다.** 현행 판본을 확인하지 않은 자동 확정을 막기 위해서다. 원인을 원문으로 확인하고 해소한 뒤에 채택한다.
-- **같은 프로젝트의 폐기는 확정한다.** 효력일이 확정된 `retires` 판본이 선택되면 대상 결정의 selection은 `retired`다. `har context`는 이 결정을 전달 대상과 보류 목록에서 모두 뺀다. 폐기된 Topic에서 Review를 시작하면 기준 판본이 없는 새 검토로 열린다.
-- **폐기를 판단할 수 없으면 여전히 보류한다.** 폐기 판본의 효력일이 없거나 폐기 대상이 다른 결정으로도 대체됐으면 needs_review로 둔다.
 
 ## 검토한 대안
 
@@ -53,6 +52,6 @@ HAR 82건과 플러그인 구현을 대조한 결과 두 가지 문제가 확인
 
 ## 관련 근거
 
-[ADR-002](002-agent-cli.md) · [ADR-004](004-change-capture.md) · [Review 기록 절차](../../plugins/architecture-manage-plugin/skills/adr-management/references/record.md)
+[ADR-002](ADR-002-agent-cli.md) · [ADR-004](ADR-004-change-capture.md) · [Review 기록 절차](../../plugins/architecture-manage-plugin/skills/adr-management/references/record.md)
 
 [결정 목록](README.md)
