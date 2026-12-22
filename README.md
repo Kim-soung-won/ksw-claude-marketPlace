@@ -8,7 +8,7 @@ Claude Code·Codex 플러그인 마켓플레이스. 프론트엔드 개발과 Cl
 ## Codex 지원
 
 15개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
-격리된 작업이 필요하면 에이전트 15개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
+격리된 작업이 필요하면 에이전트 13개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
 [Codex 설치·갱신·지원 범위](docs/codex.md)를 참고한다. `claude-code-docs-plugin`은
 Codex에서 실행해도 Claude Code 정의를 관리하는 도구다.
 
@@ -31,9 +31,9 @@ Claude Code 안에서 두 줄이면 끝이다.
 
 | 플러그인 | 하는 일 | 구성 |
 |---|---|---|
-| [`frontend-support-plugin`](plugins/frontend-support-plugin/) | FSD 구조·컴포넌트 설계·Vitest 작성과 감사 | 에이전트 3 · 스킬 9 |
+| [`frontend-support-plugin`](plugins/frontend-support-plugin/) | FSD 구조·컴포넌트 설계·Vitest 작성과 감사 | 에이전트 4 · 스킬 9 |
 | [`codex-docs-plugin`](plugins/codex-docs-plugin/) | 공식 문서 기반 Codex 확장 작성·진단 | 스킬 1 |
-| [`claude-code-docs-plugin`](plugins/claude-code-docs-plugin/) | Claude Code 에이전트·스킬·훅·MCP 작성·진단 | 에이전트 5 · 스킬 3 |
+| [`claude-code-docs-plugin`](plugins/claude-code-docs-plugin/) | Claude Code 에이전트·스킬·훅·MCP 작성·점검(규격은 공식 문서 조회) | 에이전트 2 · 스킬 2 |
 | [`domain-knowledge-plugin`](plugins/domain-knowledge-plugin/) | API·도메인·시나리오 스킬 기록·코드 대조·이해도 확인 | 에이전트 1 · 스킬 1 |
 | [`wiki-manager-plugin`](plugins/wiki-manager-plugin/) | Obsidian 캡처·결정화·프로젝트 등록·위키링크 | 에이전트 1 · 스킬 4 · Claude 커맨드 3 |
 | [`mfe-architecture-plugin`](plugins/mfe-architecture-plugin/) | MF 설정·경계·런타임 진단·Remote 계약 | 에이전트 2 · 스킬 3 |

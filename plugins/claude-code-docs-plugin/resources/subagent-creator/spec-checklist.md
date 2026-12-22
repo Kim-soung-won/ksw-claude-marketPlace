@@ -12,10 +12,11 @@ subagent 정의(.md)가 공식 스펙과 저장소 작성 기준을 지키는지
 
 ## 근거 문서 읽기
 
-항목의 판정 근거는 [subagent-docs/index.md](subagent-docs/index.md)의 라우팅 표가 가리키는
-하위 문서와 [authoring-best-practices.md](authoring-best-practices.md)다. 대상 정의가 실제로 쓰는
-필드에 해당하는 문서만 읽는다(예: `tools`·`hooks`를 쓰면 capabilities.md, `model`·저장 범위는
-scope-and-fields.md). 문서에 없는 규칙을 추측해 이슈로 등록하지 않는다.
+필드 이름·허용 값·플러그인에서 무시되는 필드처럼 제품 규격에 해당하는 항목은
+[공식 문서 조회](../official-docs.md) 규칙에 따라 서브에이전트 페이지에서 현재 값을 확인해 판정한다.
+대상 정의가 실제로 쓰는 필드의 절만 읽는다. 작성 기준 항목(B~D)의 근거는
+[authoring-best-practices.md](authoring-best-practices.md)다. 어느 문서에도 없는 규칙을 추측해
+이슈로 등록하지 않는다.
 
 ## 점검 대상 수집 (정의 점검)
 

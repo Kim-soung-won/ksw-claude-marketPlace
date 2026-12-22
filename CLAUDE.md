@@ -15,10 +15,9 @@
 
 이 저장소에 등록된 `claude-code-docs-plugin`으로 다음 작업을 수행한다.
 
-- 새 Claude subagent 정의·스펙 점검: `claude-maintenance` 스킬로 메인에서 직접 수행한다.
+- 새 Claude subagent·스킬·훅·MCP 정의와 스펙 점검: `claude-maintenance` 스킬로 메인에서 직접 수행한다.
 - 정의가 의도대로 읽히는지 확인: 같은 스킬의 이해도 확인. 읽기는 `subagent-evaluator`에 위임한다.
 - 비용·격리 진단: `subagent-cost-auditor`.
-- 새 Claude 스킬 정의: `claude-skill-creator`.
 
-규격 근거는 해당 플러그인의 `resources/`에서 필요한 문서를 읽는다.
-예: `claude-code-docs-plugin/resources/claude-skill-creator/skill-docs/`.
+제품 규격은 사본을 두지 않고 공식 문서를 조회한다. 조회 규칙과 진입점은
+`claude-code-docs-plugin/resources/official-docs.md`를 따른다.

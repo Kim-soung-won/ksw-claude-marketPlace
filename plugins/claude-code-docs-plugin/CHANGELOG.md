@@ -1,5 +1,22 @@
 # Changelog — claude-code-docs-plugin
 
+## [0.7.0] - 2026-12-22
+
+### 제거
+- 공식 문서 사본을 삭제했다: `subagent-docs/`, `skill-docs/`, `skill-best-practices/`, `mcp-docs/`,
+  `claude-code-hooks` 스킬. 받아 온 시점이 기록되지 않아 낡아도 드러나지 않았고, 필요한 페이지 하나를
+  조회하는 것보다 컨텍스트를 더 썼다.
+- `claude-skill-creator`·`hook-manager`·`mcp-server-creator` 에이전트와 Codex 템플릿을 삭제했다. 격리할
+  이유가 문서 사본을 품는 데 있었으므로, 사본이 빠진 뒤에는 `claude-maintenance` 스킬로 메인에서 직접 수행한다.
+
+### 추가
+- `resources/official-docs.md`: 공식 문서 조회 규칙(설치 버전 확인, 공식 도메인 한정, 페이지 직접 열기,
+  미확인 규격 구분, 근거 링크)과 주제별 진입점.
+
+### 변경
+- 서브에이전트·스킬·훅·MCP 작성 절차와 스펙 체크리스트가 규격을 공식 문서에서 확인하도록 바꿨다.
+  저장소 규약(자격 증명 평문 금지, 기존 설정 병합, 경로 변수, 사용자 구성 명령 미실행 등)은 유지했다.
+
 ## [0.6.0] - 2026-12-22
 
 ### 제거

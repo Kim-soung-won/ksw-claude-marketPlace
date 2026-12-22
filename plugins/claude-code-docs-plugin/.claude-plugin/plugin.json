@@ -1,7 +1,7 @@
 {
   "name": "claude-code-docs-plugin",
-  "description": "Claude Code 관련 작업(agents, skills, 문서)을 관리하는 플러그인",
-  "version": "0.6.0",
+  "description": "Claude Code 서브에이전트·스킬·훅·MCP 설정을 공식 문서를 조회해 작성·점검하고, 정의의 이해도 확인과 실사용 비용 감사를 하는 플러그인",
+  "version": "0.7.0",
   "author": {
     "name": "kimsoungwon"
   }
