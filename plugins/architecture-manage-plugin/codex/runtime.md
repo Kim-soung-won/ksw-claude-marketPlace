@@ -19,4 +19,4 @@ Codex 템플릿의 sandbox 설정을 유지하며 모델은 세션 설정을 상
 
 ## 이 플러그인의 적용 규칙
 
-스키마와 검증기는 대상 프로젝트의 `.claude/schema`가 아니라 이 플러그인의 `schema/`에 번들된다. `schema/validate.mjs`의 실제 절대 경로를 얻어 Node로 실행한다. 모델 파일이 여러 개면 대상이 확정되지 않은 채 수정하지 않는다.
+스키마와 검증기는 이 플러그인의 `schema/`에 번들되며 스킬도 이 경로를 가리킨다. `schema/validate.mjs`의 실제 절대 경로를 얻어 Node로 실행한다. c4-schema-reader가 등록되지 않았으면 스킬이 `resources/c4-schema-reader/procedure.md`를 직접 따른다. 모델 파일이 여러 개면 대상이 확정되지 않은 채 수정하지 않는다.

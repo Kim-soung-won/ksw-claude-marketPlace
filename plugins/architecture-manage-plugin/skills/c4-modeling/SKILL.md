@@ -12,7 +12,7 @@ argument-hint: "[대상 JSON 경로 또는 이름] [읽을 자료 경로(선택)
 매 사용자 답변 턴마다 "**갱신 → 저장 → 커버리지 체크 → 다음 질문**" 루프를 돈다.
 
 스키마·technology 카탈로그·position·deployment 규칙은 **`reference/schema-spec.md`를
-먼저 Read**해서 그대로 따른다(권위 소스는 거기서 가리키는 `.claude/schema/`). 이
+먼저 Read**해서 그대로 따른다(권위 소스는 플러그인에 번들된 `schema/`). 이
 파일에는 스펙을 중복 기술하지 않는다.
 
 ## 1. 초기화 (첫 턴에만)
@@ -107,10 +107,12 @@ C4 레벨 순서(system→container→component→code)를 기본으로 하되, 
 
 ## 6. 완료 조건과 최종 검증
 
-사용자가 "됐다"고 하면 **번들 검증기로** 검증한다(눈으로 체크하지 말고 기계로):
+사용자가 "됐다"고 하면 **번들 검증기로** 검증한다(눈으로 체크하지 말고 기계로).
+검증기는 이 SKILL.md가 있는 디렉터리 기준 `../../schema/validate.mjs`다. 절대 경로로
+바꿔 인용하고, 작업 디렉터리는 대상 프로젝트로 유지한다. 대상 프로젝트에 복사하지 않는다.
 
 ```bash
-node ${CLAUDE_PROJECT_DIR}/.claude/schema/validate.mjs <대상파일.json>
+node "<플러그인 루트>/schema/validate.mjs" <대상파일.json>
 ```
 
 id 고유성·계층 참조·connection 동일 레벨·connections 배열·deployment 3계층 부모

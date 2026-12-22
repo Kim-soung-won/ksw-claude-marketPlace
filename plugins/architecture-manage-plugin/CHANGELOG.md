@@ -1,5 +1,34 @@
 # Changelog — architecture-manage-plugin
 
+## [0.7.0] - 2026-12-22
+
+### 추가
+- 플러그인만 복사해 CLI를 다시 빌드할 수 있도록 Go 소스, SQLite 스키마, 테스트와 빌드 스크립트를 tools/har에 포함했다.
+- 프로젝트 ADR과 HAR을 조회하는 adr-analysis와 검토·채택·개정을 담당하는 adr-management를 추가했다.
+- macOS Apple Silicon용 bin/har와 의존성 고지를 포함했다. 중앙 SQLite에 판본, 관계와 검토 근거를 보존한다.
+- 기본 브랜치의 Git 변경을 분석하고 후보와 검토 지점을 함께 저장한다. Git 훅을 설치하지 않는다.
+- `har context`로 작업 전에 적용되는 결정과 `alwaysRead` 대상을 확정 판본 기준으로 조회한다.
+- `har import --check`로 기존 ADR Markdown의 이관 호환성을 롤백 검사하고, 이관 절차(references/import.md)를 추가했다.
+- 세부 범위 결정: scope에 화면·모듈 키를 둘 수 있고 `review start --area key=value`로 세부 범위 Review를 연다. `supersedes`의 details.scope로 부분 대체를 기록한다. 이런 Topic은 needsReview로 보수적으로 계산한다.
+- 공통 ADR을 상위 정책(`policy: true`, 등록 없이 모든 프로젝트에 적용하고 항상 전달)과 선택적 공통 결정(follow한 프로젝트만)으로 나눴다. `har common list`로 공통 ADR과 이 프로젝트의 적용 상태를 조회한다. 신규 프로젝트 절차가 시작할 때 공통 ADR을 보여 준다.
+- `har reference follow|fork|list`로 공통 결정 채택과 파생 프로젝트 분기(PIN)를 등록한다. 고정한 원본 결정은 파생 프로젝트 ADR에서 대체·폐기할 수 있다.
+- `har evidence add`로 실험·장애 근거를 필수 항목과 함께 Review·판본·대안에 연결한다.
+- `har alternative add|history`로 설계 대안을 독립 기록하고 다른 프로젝트의 검토 이력까지 조회한다.
+- `har correction add|list|delete-adr`로 판단 교정을 남기고, 승인된 오귀속 ADR만 교정 근거와 함께 삭제한다.
+- `har term add|domain|code|find`로 공통 우선 용어 사전, 구성 단어, 약어, 코드값과 프로젝트 예외를 관리한다.
+- project.yaml의 `timeZone`·`startedOn`을 DB에 고정해 효력일 계산과 `har context`에 쓰고, 작업 위치·Git 원격이 다른 프로젝트와 겹치면 경고한다.
+- ADR 조회에 역방향 관계(referencedBy)와 상대 결정의 현재 상태, 같은 Topic의 Review, 판본 근거 요약을 포함했다.
+- `har merge --from`으로 다른 기기의 백업을 병합한다. 같은 문서의 독립 이관은 하나로 보고, 충돌이 있으면 전체를 보류한다.
+- 검토 절차에 영역별 복원 인터뷰, 확인 표, 업무 규칙 분리, 응급 롤백, 발견 이전 발화, 의존 결정 검토 단계를 추가했다.
+
+### 변경
+- ADR 스킬이 `har`를 PATH에서 직접 호출한다. PATH에 없을 때만 스킬 기준 `../../bin/har`를 쓴다. 조회 명령(common·reference·correction list, alternative history, term find 포함)만 `allowed-tools`로 허용한다.
+- HAR·ADR 용어와 순번·22자 ID 체계를 스킬에 정의했다. `-`로 시작하는 22자 ID를 옵션으로 해석하던 문제를 고쳤다.
+- 현행 판본이 모호한 Topic(승인된 예외, 공통 채택, 여러 ADR)에서도 `review start`와 `sync apply`가 실패하지 않고 기준 판본 없이 Review를 열어 `needsReview`를 표시한다. `adopt`는 거부하되, 세부 범위이거나 기존 결정을 supersedes·retires·exceptionTo로 명시한 새 ID의 ADR만 허용한다.
+- 같은 프로젝트에서 효력이 확정된 `retires`의 대상을 `retired`로 계산한다. 조회·`har context`·Review 시작이 영구 보류 대신 폐기로 처리한다.
+- README에 HAR 기능별 명령과 남은 제약을 밝혔다. alwaysRead 단독 변경도 새 판본으로 남긴다.
+- C4 스킬의 검증기 경로를 대상 프로젝트의 `.claude/schema/`에서 플러그인의 `schema/`로 바꿨다. c4-schema-reader를 쓸 수 없으면 같은 절차 문서를 직접 따른다.
+
 ## [0.6.0] - 2026-09-28
 
 ### 변경

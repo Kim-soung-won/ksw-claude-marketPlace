@@ -40,7 +40,7 @@ Claude Code 안에서 두 줄이면 끝이다.
 | [`ui-template-manage-plugin`](plugins/ui-template-manage-plugin/) | 공용 컴포넌트 인터페이스 문서화 | 에이전트 1 · 스킬 1 |
 | [`agent-factory-plugin`](plugins/agent-factory-plugin/) | 커밋 세션 캡처·피드백·Observer 조회 | 에이전트 1 · 스킬 1 · 훅·MCP |
 | [`module-federation-official-plugin`](plugins/module-federation-official-plugin/) | 공식 Module Federation 통합 스킬 | 스킬 1 |
-| [`architecture-manage-plugin`](plugins/architecture-manage-plugin/) | C4 모델링·동기화·브리핑 | 에이전트 1 · 스킬 3 |
+| [`architecture-manage-plugin`](plugins/architecture-manage-plugin/) | C4 모델링·동기화·브리핑 · [ADR 관리·조회](plugins/architecture-manage-plugin/README.md) · [설계 결정](docs/adr/README.md) | 에이전트 1 · 스킬 4 |
 | [`script-flow-docs-plugin`](plugins/script-flow-docs-plugin/) | 스크립트 실행 흐름 Mermaid 문서(FLOW.md) 작성·동기화 | 스킬 1 |
 | [`browser-verify-plugin`](plugins/browser-verify-plugin/) | 실행 중인 화면을 임시 Chrome 으로 점검(키보드·포커스·폭별 넘침·layout shift) | 스킬 1 |
 | [`learning-coach-plugin`](plugins/learning-coach-plugin/) | 목표 중심 학습·예시 코드·Mermaid·시험·복습·Notion 인계 절차 | 스킬 1 |

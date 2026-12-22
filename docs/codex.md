@@ -14,7 +14,7 @@ Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업�
 | wiki-manager-plugin | wiki-knowledge, wiki-log, wiki-ingest, wiki-new-project | 1 |
 | mfe-architecture-plugin | mfe-boundary-design, mfe-runtime-troubleshooting, mfe-workflows | 2 |
 | module-federation-official-plugin | mf | 0 |
-| architecture-manage-plugin | c4-modeling, syncing-c4-model, c4-briefing | 1 |
+| architecture-manage-plugin | c4-modeling, syncing-c4-model, [adr-management, adr-analysis](../plugins/architecture-manage-plugin/README.md) | 1 |
 | claude-code-docs-plugin | claude-code-jsonl, claude-maintenance | 2 |
 | agent-factory-plugin | session-feedback + Observer MCP + 공식 훅 수집 | 1 |
 | codex-docs-plugin | codex-docs | 0 |

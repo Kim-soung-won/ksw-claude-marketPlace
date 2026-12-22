@@ -44,7 +44,8 @@ allowed-tools: Bash(python3 -m json.tool *)
    고친다. 변경이 광범위해(예: 서비스 대부분의 경계가 바뀜) 증분 편집이
    비효율적일 때만 `c4-modeling` 스킬로 전체 재생성한다.
 4. **검증** (편집 후 반드시 수행, 실패 시 수정하고 재검증):
-   - **번들 검증기로 기계 검증**: `node .claude/schema/validate.mjs <파일>`
+   - **번들 검증기로 기계 검증**: 이 SKILL.md 기준 `../../schema/validate.mjs`의
+     절대 경로를 인용해 `node "<플러그인 루트>/schema/validate.mjs" <파일>`로 실행한다
      — id 고유성·계층 참조 무결성·connection 동일 레벨·connections 배열·
      deployment 규칙까지 강제한다. exit 0(PASS)가 나올 때까지 고친다.
    - 새 노드 `position`이 같은 레벨 형제 노드와 겹치지 않는지 — 기존
@@ -56,7 +57,7 @@ allowed-tools: Bash(python3 -m json.tool *)
 ## 추가 자료
 
 - 스키마 구조·technology 카탈로그·작성 관례: [reference.md](reference.md)
-- 전체 재생성이 필요할 때: `c4-modeling` 스킬
-  (`.claude/skills/c4-modeling/SKILL.md`)
-- 편집 전 현재 아키텍처 파악이 필요할 때: `c4-schema-reader` subagent
-  (`.claude/agents/c4-schema-reader.md`)
+- 전체 재생성이 필요할 때: [c4-modeling](../c4-modeling/SKILL.md) 스킬
+- 편집 전 현재 아키텍처 파악이 필요할 때: `c4-schema-reader` 에이전트가 등록돼 있고
+  위임할 수 있으면 위임한다. 그렇지 않으면 같은 절차 원본
+  [procedure.md](../../resources/c4-schema-reader/procedure.md)를 읽고 직접 수행한다.
