@@ -1,5 +1,24 @@
 # Changelog — claude-code-docs-plugin
 
+## [0.6.0] - 2026-12-22
+
+### 제거
+- `subagent-creator` 에이전트(Claude 정의·Codex 템플릿)를 제거했다. subagent 작성은 결과를 대화에서
+  바로 확인·수정해야 하므로 `claude-maintenance` 스킬로 메인 에이전트가 직접 수행한다.
+  절차 원본 `resources/subagent-creator/procedure.md`는 유지한다.
+
+### 변경
+- `subagent-evaluator`를 원문을 모르는 독자로 다시 설계했다. 정답 없이 받은 라우팅 시험(에이전트
+  description 목록 + 요청 문장)과 본문 시험(정의 경로 + 과제)에 문서만 근거로 답하고, 판정·개선안은
+  내지 않는다. 도구는 `Read, Grep, Glob`로 좁혔다.
+- 기존 evaluator의 스펙 검사를 `resources/subagent-creator/spec-checklist.md`로 옮겼다. 작성 직후
+  게이트와 기존 정의 점검(메인에서 읽기 전용)에 쓰며, 매번 문서 전부를 읽던 강제 대신
+  `subagent-docs/index.md` 라우팅을 따른다.
+- 메인 쪽 이해도 확인 절차 `resources/subagent-creator/comprehension-check.md`를 추가했다. 의도를 아는
+  메인이 시험과 정답을 만들고, 독자의 답과 대조해 다르게 읽히거나 판단할 수 없는 문구를 고친다.
+- `claude-maintenance` 스킬 업무 표, subagent-cost-auditor·hook-manager·mcp-server-creator·
+  claude-skill-creator 절차의 역할 안내를 새 구조에 맞췄다.
+
 ## [0.5.0] - 2026-09-28
 
 ### 변경

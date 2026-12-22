@@ -13,10 +13,11 @@
 
 ## Claude 정의 생성·진단
 
-이 저장소에 등록된 전문 에이전트에 다음 작업을 위임한다.
+이 저장소에 등록된 `claude-code-docs-plugin`으로 다음 작업을 수행한다.
 
-- 새 Claude subagent 정의: `subagent-creator`.
-- 기존 Claude subagent 진단: `subagent-evaluator`(스펙), `subagent-cost-auditor`(비용·격리).
+- 새 Claude subagent 정의·스펙 점검: `claude-maintenance` 스킬로 메인에서 직접 수행한다.
+- 정의가 의도대로 읽히는지 확인: 같은 스킬의 이해도 확인. 읽기는 `subagent-evaluator`에 위임한다.
+- 비용·격리 진단: `subagent-cost-auditor`.
 - 새 Claude 스킬 정의: `claude-skill-creator`.
 
 규격 근거는 해당 플러그인의 `resources/`에서 필요한 문서를 읽는다.

@@ -43,10 +43,12 @@ third-party/<name>-plugin/            # 외부 원본 스킬을 감싼 설치 �
 3. **`description`에는 호출 조건과 예시를 쓴다.** 역할이 겹치면 자신의 요청·시점·용어를 긍정형으로 구체화한다. 배제할 역할의 이름·키워드를 부정문으로 나열하지 않는다. 다른 역할로의 위임·구분 안내는 본문에 둔다.
 4. **도구와 권한은 업무에 필요한 최소 범위로 지정한다.** 실제 실행 호스트에서 지원하는 설정을 사용한다. 하위 에이전트가 직접 질문할 수 없으면 필요한 정보를 메인 에이전트에 반환한다.
 
-역할 구분을 검토할 때는 `domain-skill-manager`와 `component-skill-manager`,
-`subagent-evaluator`(스펙)·`subagent-cost-auditor`(비용·격리)·`subagent-creator`(생성·수정),
+역할 구분을 검토할 때는 `domain-knowledge` 스킬과 `component-skill-manager`,
+`claude-maintenance` 스킬(생성·스펙 점검)·`subagent-evaluator`(원문을 모르는 독자)·`subagent-cost-auditor`(비용·격리),
 `fsd-structure-architect`(FSD 공식 7계층)와 팀 자체 4계층 담당의 경계를 참고한다.
 각 정의의 description에는 자신의 호출 조건을 적고, 상세 위임 기준은 본문에서 안내한다.
+작성과 검토를 나눌 때 검토 에이전트는 양식이 아니라 의도를 모르는 독자로서의 이해를 반환하고,
+의도와의 대조는 원문을 아는 메인이 한다. 양식·스펙 검사는 작성 절차의 게이트나 검증 스크립트에 둔다.
 
 ## 버전과 배포
 

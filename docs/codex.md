@@ -9,13 +9,13 @@ Codex에서는 플러그인 설치로 스킬을 사용하고, 격리된 작업�
 | 플러그인 | Codex 스킬 | 에이전트 |
 |---|---|---:|
 | frontend-support-plugin | 설계·테스트 규약 8개 + frontend-workflows | 3 |
-| domain-knowledge-plugin | domain-knowledge | 2 |
+| domain-knowledge-plugin | domain-knowledge | 1 |
 | ui-template-manage-plugin | component-documentation | 1 |
 | wiki-manager-plugin | wiki-knowledge, wiki-log, wiki-ingest, wiki-new-project | 1 |
 | mfe-architecture-plugin | mfe-boundary-design, mfe-runtime-troubleshooting, mfe-workflows | 2 |
 | module-federation-official-plugin | mf | 0 |
 | architecture-manage-plugin | c4-modeling, syncing-c4-model, c4-briefing | 1 |
-| claude-code-docs-plugin | claude-code-hooks, claude-code-jsonl, claude-maintenance | 6 |
+| claude-code-docs-plugin | claude-code-hooks, claude-code-jsonl, claude-maintenance | 5 |
 | agent-factory-plugin | session-feedback + Observer MCP + 공식 훅 수집 | 1 |
 | codex-docs-plugin | codex-docs | 0 |
 | script-flow-docs-plugin | script-flow-docs | 0 |
@@ -55,7 +55,7 @@ python3 scripts/install-codex-agents.py --project /path/to/project --all
 ```
 
 확인 후 같은 명령에 `--write`를 붙이면 대상 `.codex/agents/`에 TOML을 등록한다.
-옵션을 생략하면 기존 동작대로 frontend 에이전트 3개, `--all`은 총 17개를 등록한다.
+옵션을 생략하면 기존 동작대로 frontend 에이전트 3개, `--all`은 총 15개를 등록한다.
 스킬 전용 플러그인은 에이전트 파일을 만들지 않는다. 기존 파일과 내용이 다르면 어느
 파일도 쓰기 전에 중단한다. 동일 내용으로 재실행할 수 있다.
 

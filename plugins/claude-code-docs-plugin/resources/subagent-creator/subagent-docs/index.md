@@ -79,7 +79,7 @@ Explore와 Plan은 연구를 빠르고 저렴하게 유지하기 위해 CLAUDE.m
 | `tools`/`disallowedTools`/`permissionMode`/`mcpServers`/`skills`/`memory`/`hooks` 등 기능 관련 필드를 조정 | [capabilities.md](capabilities.md)만 |
 | 호출 방식(자동 위임/@-mention/`--agent`), foreground·background, 병렬/체인 패턴, 중첩 subagent, 컨텍스트 관리, fork를 다룬다 | [invocation-and-lifecycle.md](invocation-and-lifecycle.md)만 |
 | 참고할 완성된 예제 subagent 본문이 필요하다 | [examples.md](examples.md)만 |
-| subagent 정의를 종합적으로 진단/리뷰한다 (`subagent-evaluator`) | index.md + 4개 하위 파일 전부 — 스펙 전체를 대조해야 하므로 부분 읽기로 대체하지 않는다 |
+| 기존 subagent 정의의 스펙을 점검한다 ([spec-checklist.md](../spec-checklist.md)) | 대상 정의가 실제로 쓰는 필드에 해당하는 파일 — 예: `tools`·`hooks`는 [capabilities.md](capabilities.md), `model`·저장 범위는 [scope-and-fields.md](scope-and-fields.md) |
 
 narrow한 단일 필드 수정처럼 표에서 한 파일만 필요하다고 판단되면 그 파일만
 Read한다. 여러 관심사가 겹치는 요청이거나 처음부터 새로 만드는 작업이면

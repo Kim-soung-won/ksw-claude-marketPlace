@@ -17,7 +17,7 @@
     {
       "name": "domain-knowledge-plugin",
       "source": "./plugins/domain-knowledge-plugin",
-      "description": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 포착·감사하는 플러그인"
+      "description": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 기록하고, 코드와의 어긋남과 원문을 모르는 독자의 이해도를 확인하는 플러그인"
     },
     {
       "name": "ui-template-manage-plugin",

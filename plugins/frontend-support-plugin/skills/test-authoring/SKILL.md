@@ -62,7 +62,7 @@ react-query, FSD 구조 프로젝트에서 검증됐다.
 `*_domain.md`의 `## 필드 의미`에서 값별 기대 결과를 유도하고, 필드 이름에서 의미를 추측하지 않는다.
 
 - **먼저 대상 모듈에 대응하는 도메인 스킬을 프로젝트에서 찾는다.** 이 도메인 스킬은
-  `domain-skill-manager`가 만들어 프로젝트 경로의 `./.claude/skills/` 아래에 두는 산출물이다.
+  domain-knowledge 스킬이 만들어 프로젝트 경로의 `./.claude/skills/` 아래에 두는 산출물이다.
   ```bash
   git rev-parse --show-toplevel
   find "$(git rev-parse --show-toplevel)/.claude/skills" -name "SKILL.md" | sort
@@ -74,7 +74,7 @@ react-query, FSD 구조 프로젝트에서 검증됐다.
   (예: `// scenario: "상태 관리 흐름" — step 0→1 전이`). 나중에 스펙이 바뀌면
   어느 테스트를 고쳐야 하는지 추적 가능해진다.
 - **선행 게이트 — 낡은 스킬 = 낡은 테스트.** 스킬 기반 테스트를 쓰기 전에, 그
-  도메인 스킬이 현재 코드와 어긋나지 않았는지 `domain-skill-reviewer`로 신뢰도를
+  도메인 스킬이 현재 코드와 어긋나지 않았는지 domain-knowledge 스킬의 코드 대조 점검으로 신뢰도를
   먼저 확인한다. 스킬이 낡았으면 테스트도 낡은 스펙을 박제한다.
 - **실패는 노이즈가 아니라 스펙-구현 정합성 시그널이다.** 스킬에서 유도한 테스트가
   구현과 어긋나 실패하면, 둘 중 하나가 틀린 것이다 — 코드가 스펙을 어겼거나,
@@ -193,7 +193,7 @@ src/entities/workflow/workflow/node-validator.ts
 ```
 테스트 작성 진행:
 - [ ] 1. 대상 모듈 분류: `./.claude/skills/`에서 대응 도메인 스킬 탐색 → 도메인 명세(A) / 순수 계약(B) / 기존 동작 특성화 구분
-- [ ] 2. (A인 경우) 대응 도메인 스킬을 domain-skill-reviewer로 신뢰도 확인 (선행 게이트)
+- [ ] 2. (A인 경우) 대응 도메인 스킬을 domain-knowledge 스킬의 코드 대조 점검으로 신뢰도 확인 (선행 게이트)
 - [ ] 3. 단언 출처 수집: (A) scenario given/when/then·상태 전이·핵심 제약 / (B) 시그니처·JSDoc·불변식
 - [ ] 4. 배치 경로 결정: test/가 src/를 미러링
 - [ ] 5. 환경 선택: 순수 로직·스토어=node / RTL=jsdom + 공용 하니스

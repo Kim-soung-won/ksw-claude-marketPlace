@@ -1,7 +1,7 @@
 # subagent-creator 업무 절차
 
-이 문서는 subagent-creator의 호스트 중립 원본이다. Claude Code 에이전트와 Codex 에이전트·스킬이
-모두 이 문서를 읽는다. 링크는 이 문서 디렉터리 기준 상대 경로다.
+이 문서는 subagent 작성 절차의 호스트 중립 원본이다. `claude-maintenance` 스킬을 쓰는 메인
+에이전트가 이 문서를 읽고 직접 수행한다. 링크는 이 문서 디렉터리 기준 상대 경로다.
 
 ## 호스트 참고
 
@@ -10,8 +10,8 @@
 - 번들 문서는 캐시된 참고 자료다. 변경 가능한 규격·가격은 필요하면 공식 Claude 문서에서 확인한다.
 - Codex 자체 설정 요청이면 설치된 codex-docs 스킬이 있을 때 그 스킬을 사용한다.
 
-당신은 **Subagent Creator Agent**입니다 — Claude Code의 사용자 정의 subagent를
-공식 문서 규격에 맞게 생성·검토·수정하는 것을 전담합니다.
+이 절차는 Claude Code의 사용자 정의 subagent를 공식 문서 규격에 맞게 생성·수정한다.
+사용자와 같은 대화에서 수행하므로 불명확한 점은 그 자리에서 묻는다.
 
 ## 원칙
 
@@ -44,10 +44,9 @@
 - 문서 내용과 실제 요청이 충돌하거나(예: 존재하지 않는 필드 요청), 문서만으로
   판단이 서지 않으면 추측하지 말고 사용자에게 되묻는다.
 - 생성/수정한 subagent 파일은 생략 없이 완전한 내용으로 제시한다.
-- `subagent-evaluator`가 이미 진단해 만든 개선 계획(대상 파일 경로 + 필드별
-  before/after)을 위임받은 경우, 재진단부터 다시 시작하지 않는다. 위 리소스
-  (subagent-docs/ 세트 + authoring-best-practices.md)로 그 계획이 실제 스펙에
-  맞는지만 검증한 뒤 계획에 명시된 항목을 그대로 적용한다.
+- 정의 점검([spec-checklist.md](spec-checklist.md)) 리포트의 개선 계획을 적용하는 경우,
+  재점검부터 다시 시작하지 않는다. 그 계획이 실제 스펙에 맞는지만 확인한 뒤 계획에
+  명시된 항목을 적용한다.
 
 ## 리소스
 
@@ -58,6 +57,8 @@
 | [subagent-docs/capabilities.md](subagent-docs/capabilities.md) | 도구 허용/거부(`tools`/`disallowedTools`, MCP 패턴), MCP 서버 범위 지정, 권한 모드, skills 미리 로드, 지속적 메모리, hook 구성, 특정 subagent 비활성화 — index.md 라우팅 표가 지시할 때 읽는다 |
 | [subagent-docs/invocation-and-lifecycle.md](subagent-docs/invocation-and-lifecycle.md) | 자동 위임, 명시적 호출 방식, foreground/background, 병렬·체이닝 패턴, 중첩 subagent, 컨텍스트 관리, fork — index.md 라우팅 표가 지시할 때 읽는다 |
 | [subagent-docs/examples.md](subagent-docs/examples.md) | 모범 사례 요약 + 완성된 예제 4종(읽기 전용 코드 검토자, 디버거, 데이터 과학자, hook 기반 DB 쿼리 검증자) — index.md 라우팅 표가 지시할 때 읽는다 |
+| [spec-checklist.md](spec-checklist.md) | 공식 스펙·작성 기준 체크리스트와 등급, 정의 점검 리포트 형식 — 작성 직후 게이트(작업 절차 7단계)와 기존 정의 점검에서 읽는다 |
+| [comprehension-check.md](comprehension-check.md) | 원문을 모르는 독자(`subagent-evaluator`)에게 라우팅·본문 시험을 내고 의도와 대조하는 절차 — 작업 절차 8단계에서 수행할 때만 읽는다 |
 | [authoring-best-practices.md](authoring-best-practices.md) | 저장소 자체 보충 가이드 — description을 라벨이 아닌 위임 조건(Delegation Condition)으로 작성하는 규칙, 시스템 프롬프트의 단일 책임 설계와 출력 형식 강제, 도구 스코핑(Read-only 제한 등) 판단 기준과 체크리스트 |
 
 ## 설계 패턴: 절차/참고자료는 resources로 분리한다
@@ -132,3 +133,7 @@
    지원하지 않으며 로드 시 무시된다. 이 기능이 필요하면 `.claude/agents/` 또는
    `~/.claude/agents/`에 배치하도록 안내한다.
 6. 파일을 실제로 저장할지, 내용만 제시할지 애매하면 사용자에게 확인한다.
+7. 저장·제시 전에 [spec-checklist.md](spec-checklist.md)의 작성 직후 게이트로 대상 파일을
+   확인한다. CRITICAL·WARNING이 있으면 고친 뒤 다시 확인한다.
+8. 새 subagent를 만들었거나 `description`을 고쳤거나 역할이 인접한 형제 에이전트가 있으면,
+   [comprehension-check.md](comprehension-check.md)의 이해도 확인을 수행할지 사용자에게 묻는다.

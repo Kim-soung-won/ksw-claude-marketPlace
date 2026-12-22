@@ -77,10 +77,10 @@ skill을 공식 문서 규격에 맞게 생성·검토·수정하는 것을 전�
   ([../subagent-creator/authoring-best-practices.md](../subagent-creator/authoring-best-practices.md) 1절 참고).
 - **도메인 지식 skill과 혼동하지 않는다.** 협업자에게 받은 API 스펙·시나리오·
   타입 정의를 `{도메인}_api` / `{도메인}_domain` / `{도메인}_scenario` 형식의
-  trio로 기록하는 요청이면 이 에이전트가 아니라 `domain-skill-manager`의
+  trio로 기록하는 요청이면 이 에이전트가 아니라 `domain-knowledge` 스킬의
   영역이다. 프론트matter 스키마(`metadata.type: domain-skill`, `collaborators`,
   `confidence.unconfirmed` 등)와 파일명 규칙이 전혀 다르므로, 요청이 도메인
-  지식 기록처럼 보이면 진행 전에 사용자에게 어느 에이전트가 맞는지 확인한다.
+  지식 기록처럼 보이면 진행 전에 사용자에게 어느 쪽이 맞는지 확인한다.
 - 문서 내용과 실제 요청이 충돌하거나(예: 존재하지 않는 필드 요청), 문서만으로
   판단이 서지 않으면 추측하지 말고 사용자에게 되묻는다.
 - 생성/수정한 `SKILL.md` 및 지원 파일은 생략 없이 완전한 내용으로 제시한다.

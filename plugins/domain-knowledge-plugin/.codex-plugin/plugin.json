@@ -1,15 +1,15 @@
 {
   "name": "domain-knowledge-plugin",
-  "version": "2.0.0",
-  "description": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 포착·감사하는 플러그인",
+  "version": "3.0.0",
+  "description": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 기록하고, 코드와의 어긋남과 원문을 모르는 독자의 이해도를 확인하는 플러그인",
   "author": {
     "name": "kimsoungwon"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Domain Knowledge",
-    "shortDescription": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 포착·감사하는 플러그인",
-    "longDescription": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 포착·감사하는 플러그인",
+    "shortDescription": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 기록하고, 코드와의 어긋남과 원문을 모르는 독자의 이해도를 확인하는 플러그인",
+    "longDescription": "협업자·기획자에게 받은 도메인 지식(API 스펙·시나리오·도메인 규칙)을 트리오 스킬로 기록하고, 코드와의 어긋남과 원문을 모르는 독자의 이해도를 확인하는 플러그인",
     "developerName": "kimsoungwon",
     "category": "Productivity",
     "capabilities": [],
