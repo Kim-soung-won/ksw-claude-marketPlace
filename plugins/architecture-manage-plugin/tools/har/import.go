@@ -241,7 +241,7 @@ func (b batch) write(tx *sql.Tx, docs map[string][]document) (object, error) {
 					return nil, fmt.Errorf("%s 기존 이력이 불완전합니다", id)
 				}
 			}
-			if bytes.Equal(raw, d.raw) {
+			if sameDecisionSource(raw, d.raw) {
 				unchanged++
 				continue
 			}

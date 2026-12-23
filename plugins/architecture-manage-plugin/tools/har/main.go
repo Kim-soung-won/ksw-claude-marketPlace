@@ -128,7 +128,7 @@ func run(args []string, out io.Writer) error {
 		if _, statErr := os.Lstat(path); *check && os.IsNotExist(statErr) {
 			db, err = database()
 		} else {
-			db, err = openStore(path, cmd == "init", cmd == "import")
+			db, err = openStoreMode(path, cmd == "init", cmd == "import", cmd)
 		}
 	}
 	if err != nil {
@@ -154,7 +154,7 @@ func run(args []string, out io.Writer) error {
 		if err = db.QueryRow("PRAGMA integrity_check").Scan(&ok); err != nil {
 			return err
 		}
-		if count != 23 || ok != "ok" {
+		if count != 22 || ok != "ok" {
 			return errors.New("스키마 검사 실패")
 		}
 		if *doctor {

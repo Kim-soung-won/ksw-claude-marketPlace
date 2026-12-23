@@ -13,7 +13,7 @@
 | [ADR-005](ADR-005-c4-ownership.md) | C4 모델 복원과 ADR의 결정 이력을 독립적으로 관리한다 | 채택 |
 | [ADR-006](ADR-006-unresolved-review-start.md) | 현행 판본이 모호해도 Review는 열고, 같은 프로젝트의 폐기는 확정한다 | 채택 |
 | [ADR-007](ADR-007-har-write-features.md) | 스키마만 있던 HAR 기능을 보수적인 쓰기 명령으로 연다 | 채택 |
-| [ADR-008](ADR-008-common-policy-split.md) | 공통 ADR을 상위 정책과 선택적 공통 결정으로 나눈다 | 채택 |
+| [ADR-008](ADR-008-common-policy-split.md) | 공통 원칙의 분류와 프로젝트 채택을 분리한다 | 채택 |
 
 ## HAR 인용 원칙
 

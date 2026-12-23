@@ -1,6 +1,6 @@
 # Review 기록 절차
 
-실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB의 검토 지점 필드 이관이 필요할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
+실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB를 백업하고 공통 사전으로 이관할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
 
 HAR은 하네스 자체의 결정을 담은 ADR이다. `har`는 CLI 명령이다. 기존 순번 ID(ADR-001, HAR-001 등)는 유지하고 신규 ADR은 `har id`의 22자 UUID를 그대로 쓴다. 문서 파일명은 `<ID>.md`로 둔다. 중앙 저장소 전체에서 같은 ID를 다른 문서에 사용하지 않는다.
 
@@ -34,7 +34,7 @@ har review show --id "$RID"
 
 start 결과에 needsReview가 참이면 현행 판본을 하나로 정할 수 없어 기준 판본 없이 열린 것이다. 예외·공통 채택·여러 ADR 등 원인을 원문으로 확인하고, 해소될 때까지 adopt는 거부된다. 기록은 그대로 이어간다. baseAdrId와 baseRevisionId는 시작 당시 기준이다. currentAdrId와 currentRevisionId는 지금 적용되는 결정의 식별에 사용한다. 판본 ID가 null이면 해당 시점에 유효한 판본이 없다. changed가 참이면 각 판본을 `har "$ADR_ID" --revision "$REVISION_ID" --raw`로 비교한다. latestRevisionId가 현재 판본과 다르면 발효 대기 중인 판본도 확인한다. 세부 범위, 여러 ADR 후보, PIN·FOLLOW 등으로 needsReview가 표시되면 수동 검토가 필요하다.
 
-실제로 논의를 이어갈 때만 `har review resume --id "$RID"`를 실행한다. 기준 판본과 지난 유예 사유는 유지된다. 이후 발화를 append한다. 제안을 기각했다면 `har review reject --id "$RID" --reason "$REASON"`으로 마친다. 사유를 모르면 미확인으로 기록한다. 기각으로 ADR을 생성하지 않는다.
+실제로 논의를 이어갈 때만 `har review resume --id "$RID"`를 실행한다. 기준 판본과 지난 유예 사유는 유지된다. 이후 발화를 append한다. 채택이나 기각으로 완료하기 전에 [재검토할 대안](knowledge.md#비교한-대안)을 선별해 연결한다. 제안을 기각했다면 `har review reject --id "$RID" --reason "$REASON"`으로 마친다. 사유를 모르면 미확인으로 기록한다. 기각으로 ADR을 생성하지 않는다.
 
 ## 채택
 
@@ -45,8 +45,7 @@ start 결과에 needsReview가 참이면 현행 판본을 하나로 정할 수 �
 id: "<ADR ID>"
 topicId: graph-renderer
 status: Accepted
-# alwaysRead: true  # 여러 작업 전에 먼저 전달할 때만 사용
-# policy: true      # 공통 ADR을 모든 프로젝트에 기본 적용하는 상위 정책으로 둘 때만 사용
+# policy: true      # 공통 ADR의 성격이 공통 원칙일 때만 사용
 scope: {projectId: "<프로젝트 ID>"}
 recordedAt: "2026-12-22"
 effectiveFrom: "2026-12-22"
@@ -73,7 +72,7 @@ decision: "<채택한 선택과 적용 조건>"
 <개정일, 변경 이유, 이전 판본 ID>
 ```
 
-당시 대화를 모르는 독자도 이해하도록 결정문은 YAML decision에 한 번만 기록한다. [alwaysRead 판단 기준](context.md)을 확인한다. 의존 관계가 있으면 YAML에 dependsOn 목록으로 adrId와 reason을 기록한다. 뒤늦게 발견했다면 discoveredAt도 쓴다. 빈 절은 제거한다. 공개할 수 없는 세부 근거는 로컬 Review에만 남긴다.
+당시 대화를 모르는 독자도 이해하도록 결정문은 YAML decision에 한 번만 기록한다. 의존 관계가 있으면 YAML에 dependsOn 목록으로 adrId와 reason을 기록한다. 뒤늦게 발견했다면 discoveredAt도 쓴다. 빈 절은 제거한다. 공개할 수 없는 세부 근거는 로컬 Review에만 남긴다.
 
 저장소에서 기본 브랜치를 확인하고 `git show "$DEFAULT_REF:$FILE"`로 확정 커밋의 원문과 대상 파일을 비교한다. FILE은 저장소 기준 상대 경로다. 일치하지 않거나 병합 여부가 불명확하면 후보로 둔다. CLI는 Git 상태나 개발자의 의사를 판정하지 않는다. 동일 파일을 import로 먼저 등록하지 않는다.
 

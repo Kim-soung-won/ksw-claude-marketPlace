@@ -1,4 +1,4 @@
--- v2 기본 스키마. 설치 순서는 store.go에서 관리한다.
+-- v3 기본 스키마. 설치 순서는 store.go에서 관리한다.
 -- 모든 쓰기 연결은 외래 키와 재귀 트리거를 사용한다.
 PRAGMA foreign_keys = ON;
 PRAGMA recursive_triggers = ON;
@@ -311,11 +311,9 @@ CREATE TABLE review_evidence (
 CREATE UNIQUE INDEX review_wide_evidence ON review_evidence(review_id,evidence_id)
   WHERE alternative_id IS NULL;
 
--- 공통 정의는 프로젝트가 NULL이다. 의미 범위는 명시한다.
--- 값 도메인과 의미 범위를 구분한다.
+-- 사전 정의는 공통이며 의미 범위와 값의 제약은 다르다.
 CREATE TABLE glossary (
   id TEXT PRIMARY KEY,
-  project_id TEXT REFERENCES project(id),
   meaning_scope TEXT NOT NULL COLLATE NOCASE,
   english_name TEXT NOT NULL COLLATE NOCASE,
   definition_ko TEXT NOT NULL,
@@ -324,8 +322,7 @@ CREATE TABLE glossary (
   CHECK(english_name NOT IN ('','-') AND english_name=trim(english_name, char(9,10,13,32))),
   CHECK(length(trim(definition_ko, char(9,10,13,32)))>0)
 ) STRICT;
-CREATE UNIQUE INDEX glossary_local ON glossary(project_id,meaning_scope,english_name);
-CREATE UNIQUE INDEX glossary_shared ON glossary(meaning_scope,english_name) WHERE project_id IS NULL;
+CREATE UNIQUE INDEX glossary_shared ON glossary(meaning_scope,english_name);
 CREATE TABLE logical_domain (
   id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE CHECK(length(trim(name))>0),
   constraint_ko TEXT NOT NULL CHECK(length(trim(constraint_ko))>0),
@@ -370,14 +367,5 @@ CREATE TABLE code_meaning (
   recommended_code TEXT NOT NULL COLLATE NOCASE CHECK(length(trim(recommended_code))>0),
   UNIQUE(group_term_id,meaning_name), UNIQUE(group_term_id,recommended_code)
 ) STRICT;
--- 예외만 저장한다. 일반 사용처는 추적하지 않는다.
-CREATE TABLE project_code_exception (
-  project_id TEXT NOT NULL REFERENCES project(id),
-  code_meaning_id TEXT NOT NULL REFERENCES code_meaning(id),
-  boundary TEXT NOT NULL CHECK(length(trim(boundary))>0),
-  external_code TEXT NOT NULL CHECK(length(trim(external_code))>0),
-  exception_reason TEXT NOT NULL CHECK(length(trim(exception_reason))>0),
-  PRIMARY KEY(project_id,code_meaning_id,boundary)
-) STRICT;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 COMMIT;

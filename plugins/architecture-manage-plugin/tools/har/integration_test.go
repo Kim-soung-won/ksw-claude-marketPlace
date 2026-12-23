@@ -85,7 +85,7 @@ func TestContext(t *testing.T) {
 	command(t, "import", "--docs", dir)
 	at := func(when string) []any { return command(t, "context", "--at", when)["decisions"].([]any) }
 	now := "2026-12-22T00:00:00Z"
-	if len(at(now)) != 1 || len(at("2026-12-15T00:00:00Z")) != 0 {
+	if len(at(now)) != 3 || len(at("2026-12-15T00:00:00Z")) != 0 {
 		t.Fatal(at(now))
 	}
 	if len(command(t, "context", "--project", "other")["decisions"].([]any)) != 0 {
@@ -100,7 +100,7 @@ func TestContext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(at(now)) != 2 {
+	if len(at(now)) != 4 {
 		t.Fatal(at(now))
 	}
 	first := at(now)[0].(object)
@@ -108,24 +108,31 @@ func TestContext(t *testing.T) {
 		t.Fatal(first)
 	}
 	f := filepath.Join(dir, "HAR-001-test.md")
-	replace(t, f, "alwaysRead: true", "alwaysRead: false")
+	rid := beginReview(t, "현행 검토")["id"].(string)
+	for _, flag := range []string{"alwaysRead: false", "alwaysRead: true", ""} {
+		writeHAR(t, dir, "001", flag)
+		got := command(t, "import", "HAR-001", "--docs", dir, "--expect", first["revisionId"].(string), "--reason", "이전 표기 정리")
+		if got["revisionsAdded"] != float64(0) || command(t, "review", "show", "--id", rid)["changed"] != false {
+			t.Fatal(got)
+		}
+	}
 	replace(t, f, "effectiveFrom: \"2026-12-17\"", "effectiveFrom: \"2027-01-01\"")
-	command(t, "import", "HAR-001", "--docs", dir, "--expect", first["revisionId"].(string), "--reason", "전달 변경")
-	if len(at(now)) != 2 || len(at("2027-01-01T00:00:00Z")) != 1 {
+	command(t, "import", "HAR-001", "--docs", dir, "--expect", first["revisionId"].(string), "--reason", "효력 변경")
+	if len(at(now)) != 4 || len(at("2027-01-01T00:00:00Z")) != 4 || at("2027-01-01T00:00:00Z")[0].(object)["revisionId"] == first["revisionId"] {
 		t.Fatal("wrong revision")
 	}
 	writeHAR(t, dir, "005", "supersedes: [HAR-001]")
 	command(t, "import", "HAR-005", "--docs", dir)
-	if len(at(now)) != 1 {
+	if len(at(now)) != 4 {
 		t.Fatal(at(now))
 	}
 	writeHAR(t, dir, "006", "alwaysRead: \"true\"")
-	rejectCommand(t, "import", "--check", "--docs", dir)
+	command(t, "import", "--check", "--docs", dir)
 	writeHAR(t, dir, "006", "alwaysRead: true")
 	replace(t, filepath.Join(dir, "HAR-006-test.md"), "topic-006", "topic-004")
 	command(t, "import", "--docs", dir)
 	summary := command(t, "context", "--at", now)
-	if len(summary["decisions"].([]any)) != 0 || len(summary["needsReview"].([]any)) != 2 {
+	if len(summary["decisions"].([]any)) != 3 || len(summary["needsReview"].([]any)) != 2 {
 		t.Fatal(summary)
 	}
 }
@@ -245,8 +252,10 @@ func TestReferences(t *testing.T) {
 	rejectCommand(t, "reference", "follow", "HAR-001")
 	command(t, "reference", "follow", "HAR-004", "--at", "2026-12-20T00:00:00Z")
 	rejectCommand(t, "reference", "follow", "HAR-004", "--at", "2026-12-20T00:00:00Z")
-	if v := command(t, "context", "--at", "2026-12-22T00:00:00Z"); len(v["decisions"].([]any)) != 1 {
-		t.Fatal(v)
+	vctx := command(t, "context", "--at", "2026-12-22T00:00:00Z")
+	items := vctx["decisions"].([]any)
+	if len(items) != 2 || items[0].(object)["origin"] != "own" || items[1].(object)["origin"] != "common" {
+		t.Fatal(vctx)
 	}
 	if v := command(t, "reference", "list"); len(v["references"].([]any)) != 1 {
 		t.Fatal(v)

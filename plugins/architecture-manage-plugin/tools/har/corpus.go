@@ -27,18 +27,6 @@ const project = "adr-harness"
 const utcFormat = "2006-01-02T15:04:05Z"
 
 func init() {
-	sqlite.MustRegisterScalarFunction("adr_flag", 2, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
-		raw, _ := args[0].([]byte)
-		if s, ok := args[0].(string); ok {
-			raw = []byte(s)
-		}
-		key, _ := args[1].(string)
-		on, err := readBool(raw, key)
-		if err != nil || !on {
-			return int64(0), nil
-		}
-		return int64(1), nil
-	})
 	sqlite.MustRegisterScalarFunction("correction_for", 2, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
 		return authorizedCorrection(args)
 	})
@@ -101,11 +89,6 @@ func parse(path string, b []byte, project string) (document, error) {
 	scope, _ := header["scope"].(map[string]any)
 	if !validScope(scope, project) {
 		problems = append(problems, errors.New("scope는 {projectId: 해당프로젝트ID, 하위영역: 값...} 또는 {common: true} 형식이어야 합니다"))
-	}
-	if _, ok := header["alwaysRead"]; ok {
-		if _, valid := header["alwaysRead"].(bool); !valid {
-			problems = append(problems, errors.New("alwaysRead에는 true 또는 false를 사용하세요"))
-		}
 	}
 	if v, ok := header["policy"]; ok {
 		if _, valid := v.(bool); !valid {
@@ -254,4 +237,45 @@ func narrowed(scope string) bool {
 		}
 	}
 	return false
+}
+
+// 과거 원문과 보관본은 그대로 둔다. 현행 문서 비교에서만 폐지된
+// 최상위 alwaysRead를 제외한다. 본문과 중첩 키는 비교 대상이다.
+func sameDecisionSource(old, next []byte) bool {
+	if bytes.Equal(old, next) {
+		return true
+	}
+	if !bytes.Contains(old, []byte("alwaysRead")) && !bytes.Contains(next, []byte("alwaysRead")) {
+		return false
+	}
+	split := func(raw []byte) [][]byte {
+		return bytes.SplitN(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n")), []byte("---\n"), 3)
+	}
+	a, b := split(old), split(next)
+	if len(a) != 3 || len(b) != 3 || !bytes.Equal(a[2], b[2]) {
+		return false
+	}
+	strip := func(header []byte) ([]byte, []byte) {
+		var fields map[string]yaml.Node
+		if yaml.Unmarshal(header, &fields) != nil {
+			return nil, nil
+		}
+		v, ok := fields["alwaysRead"]
+		delete(fields, "alwaysRead")
+		rest, err := yaml.Marshal(fields)
+		if err != nil {
+			return nil, nil
+		}
+		if !ok {
+			return rest, nil
+		}
+		flag, err := yaml.Marshal(&v)
+		if err != nil {
+			return nil, nil
+		}
+		return rest, flag
+	}
+	left, x := strip(a[1])
+	right, y := strip(b[1])
+	return left != nil && right != nil && !bytes.Equal(x, y) && bytes.Equal(left, right)
 }

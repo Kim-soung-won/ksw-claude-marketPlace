@@ -129,9 +129,18 @@ func TestGlossary(t *testing.T) {
 	if _, err := stdinCommand(t, `{"englishName":"order status","meaningScope":"주문","definition":"주문 상태"}`, "term", "add"); err == nil {
 		t.Fatal("new word without meaning")
 	}
-	status := mustStdin(t, `{"englishName":"order status","meaningScope":"주문","definition":"주문 상태","projectOnly":true,"words":[{"spelling":"status","meaning":"상태"}]}`, "term", "add")["id"].(string)
-	mustStdin(t, `{"groupTermId":"`+status+`","meaning":"결제 완료","definition":"결제가 끝남","code":"PAID","projectException":{"boundary":"PG 연동","externalCode":"00","reason":"외부 규격"}}`, "term", "code")
-	found := command(t, "term", "find", "order")
+	status := mustStdin(t, `{"englishName":"order status","meaningScope":"주문","definition":"주문 상태","words":[{"spelling":"status","meaning":"상태"}]}`, "term", "add")["id"].(string)
+	mustStdin(t, `{"groupTermId":"`+status+`","meaning":"결제 완료","definition":"결제가 끝남","code":"PAID"}`, "term", "code")
+	if _, err := stdinCommand(t, `{"projectOnly":true,"englishName":"local"}`, "term", "add"); err == nil {
+		t.Fatal("projectOnly")
+	}
+	if _, err := stdinCommand(t, `{"groupTermId":"`+status+`","meaning":"취소","definition":"취소됨","code":"CANCEL","projectException":{}}`, "term", "code"); err == nil {
+		t.Fatal("projectException")
+	}
+	if len(command(t, "term", "find", "amt")["words"].([]any)) == 0 {
+		t.Fatal("약어 역조회 실패")
+	}
+	found := command(t, "term", "find", "order", "--project", "other")
 	if len(found["terms"].([]any)) != 2 {
 		t.Fatal(found)
 	}
@@ -243,12 +252,23 @@ func TestPolicyAndOptionalCommon(t *testing.T) {
 		}
 		return out
 	}
-	if got := ids(command(t, "context")); len(got) != 1 || got[0] != "HAR-100:policy" {
+	if got := ids(command(t, "context")); len(got) != 0 {
 		t.Fatal("policy applies without follow", got)
 	}
 	list := command(t, "common", "list")["common"].([]any)
-	if len(list) != 2 || list[0].(object)["kind"] != "policy" || list[0].(object)["state"] != "applied" || list[1].(object)["state"] != "notAdopted" {
+	if len(list) != 2 || list[0].(object)["kind"] != "policy" || list[0].(object)["state"] != "notAdopted" || list[1].(object)["state"] != "notAdopted" {
 		t.Fatal(list)
+	}
+	if _, present := list[1].(object)["alwaysRead"]; present {
+		t.Fatal("obsolete field", list)
+	}
+	free := command(t, "review", "start", "--topic", "topic-100", "--question", "독립적인 검토", "--project", "independent")
+	if free["needsReview"] == true || free["baseRevisionId"] != nil {
+		t.Fatal(free)
+	}
+	command(t, "reference", "follow", "HAR-100", "--at", "2026-12-01T00:00:00Z")
+	if got := ids(command(t, "context")); len(got) != 1 || got[0] != "HAR-100:common" {
+		t.Fatal(got)
 	}
 	command(t, "reference", "follow", "HAR-101", "--at", "2026-12-01T00:00:00Z")
 	if got := ids(command(t, "context")); len(got) != 2 {
@@ -274,8 +294,8 @@ func TestPolicyAndOptionalCommon(t *testing.T) {
 		t.Fatal("project supersedes policy", got)
 	}
 	command(t, "review", "start", "--topic", "topic-x", "--question", "다른 프로젝트 질문", "--project", "other")
-	if v := command(t, "context", "--project", "other"); len(ids(v)) != 1 {
-		t.Fatal("other project keeps policy", v)
+	if v := command(t, "context", "--project", "other"); len(ids(v)) != 0 {
+		t.Fatal("unfollowed policy leaked", v)
 	}
 
 	review2 := command(t, "review", "start", "--topic", "topic-101", "--question", "공통 결정을 대체할까?")["id"].(string)
@@ -287,6 +307,7 @@ func TestPolicyAndOptionalCommon(t *testing.T) {
 	if len(got) != 2 || got[0] != "HAR-104:own" || got[1] != "HAR-105:own" {
 		t.Fatal("project supersedes followed common", got)
 	}
+	command(t, "reference", "follow", "HAR-100", "--at", "2026-12-01T00:00:00Z", "--project", "other")
 	r3 := command(t, "review", "start", "--topic", "topic-100", "--question", "이 정책을 그만 따를까?", "--project", "other")["id"].(string)
 	writeHAR(t, own, "106", "reviewId: "+r3+"\nretires: [{adrId: HAR-100, reason: 대상 아님}]")
 	f3 := filepath.Join(own, "HAR-106-test.md")

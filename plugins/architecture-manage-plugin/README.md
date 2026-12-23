@@ -24,7 +24,7 @@ Claude Code는 활성 플러그인의 bin을 Bash 도구 PATH에 추가한다. �
 동봉한 bin/har는 macOS Apple Silicon용이다. Git 변경 분석에는 Git이 필요하다. 다른 환경에서는 Markdown을 직접 확인한다. C4 검증기는 기존대로 Node.js로 실행한다.
 
 1. 대상 프로젝트에 `.architecture/project.yaml`을 두고 `projectId: inventory`처럼 고유하고 안정적인 ID를 정한다. 새 프로젝트에서는 `har id`로 생성할 수 있다. 같은 프로젝트를 다른 경로에서 열 때도 ID를 유지한다.
-2. 대상 프로젝트에서 플러그인의 bin/har를 실행한다. 최초 구축이나 기존 v2 DB의 검토 지점 필드 이관 시 init을 사용한다. 이관 전에는 backup으로 별도 파일에 백업한다.
+2. 대상 프로젝트에서 플러그인의 bin/har를 실행한다. 최초 구축에는 `har init`을 사용한다. 기존 v2 DB는 `har backup 새파일경로` 후 `har init`으로 이관한다. 공통 사전 형식(user_version 3)은 22개 테이블이다. 프로젝트 전용 용어나 외부 코드 예외가 남아 있으면 변환을 보류한다. 병합할 이전 백업은 복사본을 먼저 이관한다.
 3. 기존 문서는 [이관 절차](skills/adr-management/references/import.md)에 따라 `har import --check --docs docs/adr`로 검사하고 채택된 문서만 가져온다. 새 결정은 [검토 및 채택 절차](skills/adr-management/references/record.md)를 따른다. 프로젝트에는 채택한 Markdown을 두고 비공개 검토 대화는 개인 SQLite에 보관한다.
 
 ```sh
@@ -36,9 +36,9 @@ har review list
 
 DB를 분리하려면 모든 명령에 동일한 HAR_DB 환경 변수를 설정한다. 기본 DB는 사용자 설정 디렉터리의 architecture-manage-plugin/adr.sqlite3이다. 패키지에 개인 DB나 사용자 프로젝트의 결정 기록을 포함하지 않는다.
 
-## 작업 전 확인
+## 작업에 맞는 ADR 탐색
 
-`har context`는 현재 프로젝트의 유효 판본에서 YAML의 `alwaysRead: true` 결정을 선별해 식별자, 결정문, 적용 범위를 전달한다. 기본값은 false다. needsReview에 나온 항목은 [적용 조건](skills/adr-management/references/context.md)을 확인한다. 원문에 표시를 남기므로 별도 DB 열이나 과거 판본 일괄 수정은 필요 없다.
+`har context`는 요청할 때 프로젝트에 유효한 결정을 주제와 함께 조회한다. [조회 지침](skills/adr-management/references/context.md)에 따라 Agent가 탐색 시점과 범위를 정한다. 기존 `alwaysRead`는 무시한다. 기존에 자동 적용되던 공통 원칙은 `har common list`에서 확인할 수 있다. 프로젝트가 명시적으로 채택한 경우에만 `har reference follow`로 연결한다.
 
 ## 지원 범위
 
@@ -47,9 +47,9 @@ HAR에서 설계한 기능은 아래 명령으로 기록한다. 테이블이 있
 | 기능 | 관련 HAR | 명령 | 남은 제약 |
 |---|---|---|---|
 | 세부 범위(화면·모듈) 결정과 부분 대체 | 003, 037, 043, 082 | `review start --area`, scope 세부 키, `supersedes` details.scope | 세부 범위·부분 대체가 얽힌 Topic은 자동으로 적용 범위를 계산하지 않고 needsReview로 알린다 |
-| 상위 정책과 선택적 공통 결정 | 003, 006, 007, 075 | 머리말 `policy: true`, `common list`, `reference follow` | 상위 정책은 모든 프로젝트에 적용된다. 정책 적용 대상을 프로젝트 시작일로 가르지는 않는다 |
+| 공통 원칙과 일반 공통 결정 | 003, 075, 076 | `policy: true`, `common list`, `reference follow` | 분류는 조회 순서와 적용 여부를 바꾸지 않는다 |
 | 공통 결정 채택(FOLLOW)과 파생 프로젝트 분기(PIN) | 052, 075 | `reference follow`, `reference fork`, `reference list` | 채택·분기 기록은 지울 수 없다. 중단은 retires ADR로 남긴다 |
-| 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history` | 같은 대안인지는 사람이 design을 비교해 판단한다 |
+| 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history` | Agent가 설계와 맥락을 대조해 재검토 대안을 기록하고 근거와 예외 사유를 사후 안내한다 |
 | 판단 교정과 오귀속 ADR 삭제 | 017, 071, 074, 077 | `correction add`, `correction list`, `correction delete-adr` | 다른 기록이 참조하는 ADR은 삭제할 수 없다 |
 | 장애·실험 근거 | 004, 014, 029, 040 | `evidence add`, `review show`, ADR 조회의 evidence | 근거 수정·삭제는 지원하지 않는다 |
 | 용어 사전과 명명 점검 | 015, 016, 054~062, 073 | `term add`, `term domain`, `term code`, `term find` | 코드의 이름을 자동으로 훑어 점검하지는 않는다 |

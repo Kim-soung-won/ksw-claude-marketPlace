@@ -255,15 +255,6 @@ func (r reviewRequest) current(tx *sql.Tx) (anchor, error) {
 	if count > 0 {
 		return a, ambiguous
 	}
-	if r.owner() != nil {
-		err = tx.QueryRow(`SELECT count(*) FROM adr a JOIN latest_revision r ON r.adr_id=a.id WHERE a.project_id IS NULL AND a.topic_id=? AND adr_flag(r.raw,'policy')=1`, r.topic).Scan(&count)
-		if err != nil {
-			return a, err
-		}
-		if count > 0 {
-			return a, ambiguous
-		}
-	}
 	var scope string
 	err = tx.QueryRow(`SELECT count(*),coalesce(min(a.id),''),coalesce(min(r.id),''),coalesce(min(r.scope),'') FROM adr a LEFT JOIN latest_revision r ON r.adr_id=a.id WHERE a.project_id IS ? AND a.topic_id=?`, r.owner(), r.topic).Scan(&count, &a.adr, &a.head, &scope)
 	if err != nil || count == 0 {

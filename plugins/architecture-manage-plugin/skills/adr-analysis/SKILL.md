@@ -11,7 +11,7 @@ HAR은 하네스 자체의 결정을 구분한 ADR이다. `har`는 실행 명령
 프로젝트 루트에서 실행한다. Claude Code에서는 플러그인의 bin/har가 PATH에 연결되므로 `har`를 직접 호출한다. Codex 등에서 경로가 없거나 동명 명령과 충돌하면 이 SKILL.md가 있는 디렉터리 기준 `../../bin/har`의 절대 경로를 인용해 사용한다. 동봉한 실행 파일은 macOS Apple Silicon용이다.
 
 - 환경은 `har --doctor`, 중앙 DB의 상태는 `har status`로 확인한다. 프로젝트는 저장소의 `.architecture/project.yaml`에서 찾는다. 프로젝트가 불분명하면 이름이나 경로만으로 귀속을 추정하지 않는다.
-- 프로젝트의 사전 전달 대상은 `har context`에서 확인한다. [판단 기준](../adr-management/references/context.md)에 따라 현재 범위와 효력, 대체 여부를 먼저 확인한다.
+- 작업에 맞춰 [조회 경로](../adr-management/references/context.md)를 선택한다. `har context`는 필요할 때 프로젝트 결정을 살펴보는 도구다. 공통 원칙의 분류와 프로젝트의 실제 채택 여부를 구분한다.
 - 예시 ID는 실제 프로젝트의 문서 ID로 바꾼다. 기본 조회는 `har ADR-001`처럼 한다. 특정 시점은 `--at 2026-12-22T00:00:00Z`로 지정한다. 날짜만 주어지면 project.yaml의 timeZone(없으면 Asia/Seoul) 자정을 UTC로 변환한다.
 - `selection`이 `superseded`면 원래 결정과 `supersededBy`의 현재 결정을 구분하고 `replacementPath`로 근거를 찾는다. `retired`면 효력이 확정된 `retires` 결정으로 폐기된 것이므로 현행 결정으로 전달하지 않고 폐기한 결정을 함께 알린다. `needs_review`이면 어느 한 결정을 임의로 선택하지 않는다. 후보 수는 유효 결정 수와 다르다.
 - 조회 결과의 related는 이 결정이 가리키는 관계, referencedBy는 이 결정을 가리키는 프로젝트·공통 결정이다. 각 항목의 decision과 selection으로 상대 결정이 지금도 유효한지 함께 알린다. 중앙 DB 조회에는 같은 Topic의 reviews와 판본에 연결된 evidence 요약도 포함된다. 전제가 바뀌는 변경이면 referencedBy 중 dependsOn 항목부터 검토 대상으로 알린다.
@@ -19,6 +19,6 @@ HAR은 하네스 자체의 결정을 구분한 ADR이다. `har`는 실행 명령
 - 이전 판본과 당시 관계는 `har history ADR-002`으로 확인한다. 이유나 대안은 `har ADR-002 --revision "$REVISION_ID" --raw`로 판본 원문을 읽는다. 효력일이 없는 과거 기록은 적용 시점을 추측하지 않는다.
 - 사용자가 작업 중인 Markdown을 확인하려 하거나 DB를 사용할 수 없으면 `har --project "$PROJECT_ID" --docs "$ADR_DIR" ADR-001`로 지정한 문서만 임시 조회한다. 중앙 DB와 다른 결과가 나올 수 있음을 밝힌다. 실행 파일을 쓸 수 없으면 원문을 직접 확인한다.
 
-메인 Agent와 조사 담당자는 같은 절차를 사용한다. 현재 결정과 관련 목록부터 확인하고 필요한 원문, 코드와 변경 이력만 읽는다. 확인한 사실, 근거 경로와 시점, 추론과 미확인 사항을 구분해 자연어로 보고한다. 기록이 없는 결정을 새로 남기는 작업은 메인 Agent의 adr-management가 맡는다.
+메인 Agent와 조사 담당자는 같은 절차를 사용한다. 원문, 관련 결정, 코드와 변경 이력을 조사 목적에 맞게 선택한다. 확인한 사실, 근거 경로와 시점, 추론과 미확인 사항을 구분해 자연어로 보고한다. 기록이 없는 결정을 새로 남기는 작업은 메인 Agent의 adr-management가 맡는다.
 
 조사 단계에서는 DB 초기화나 가져오기, 백업을 실행하지 않는다. 확인한 결정과 실제 구현·배포 상태를 구분한다.

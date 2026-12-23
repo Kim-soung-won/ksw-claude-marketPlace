@@ -25,7 +25,6 @@ var mergeBefore = []mergeTable{
 	{name: "term_component", key: []string{"term_id", "position"}},
 	{name: "naming_form", key: []string{"id"}},
 	{name: "code_meaning", key: []string{"id"}},
-	{name: "project_code_exception", key: []string{"project_id", "code_meaning_id", "boundary"}},
 	{name: "alternative_relation", key: []string{"alternative_id", "kind", "target_id"}},
 	{name: "evidence", key: []string{"id"}},
 }

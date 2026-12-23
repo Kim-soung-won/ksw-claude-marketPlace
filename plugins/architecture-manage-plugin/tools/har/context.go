@@ -11,8 +11,6 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-func readFlag(raw []byte) (bool, error) { return readBool(raw, "alwaysRead") }
-
 func readBool(raw []byte, key string) (bool, error) {
 	parts := bytes.SplitN(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n")), []byte("---\n"), 3)
 	if len(parts) != 3 || len(parts[0]) != 0 {
@@ -35,14 +33,14 @@ func readBool(raw []byte, key string) (bool, error) {
 }
 
 type contextEntry struct {
-	id, revision, topic, decision, origin   string
-	scope                                   object
-	enabled, uncertain, withdrawal, retired bool
-	next                                    []string
+	id, revision, topic, decision, origin string
+	scope                                 object
+	uncertain, withdrawal, retired        bool
+	next                                  []string
 }
 
 // 프로젝트 소유, 공통 채택 및 분기 고정 판본을 먼저 한정한다.
-// alwaysRead가 없는 후속 결정도 이전 결정을 대체할 수 있으므로 선별은 마지막에 한다.
+// 요청 시 효력이 확인된 결정을 ID 순으로 반환한다. 정책 분류는 순위에 영향을 주지 않는다.
 func contextSummary(tx *sql.Tx, project, at string) (object, error) {
 	sqlFile, err := ddl.ReadFile("effective_candidates.sql")
 	if err != nil {
@@ -54,11 +52,10 @@ func contextSummary(tx *sql.Tx, project, at string) (object, error) {
  UNION ALL SELECT a.id,r.id,r.scope,r.decision_statement,'unknown'
  FROM latest_revision r JOIN adr a ON a.id=r.adr_id
  WHERE r.effective_start_utc IS NULL AND (a.project_id=:project_id OR
- (a.project_id IS NULL AND adr_flag(r.raw,'policy')=1) OR
  (a.project_id IS NULL AND EXISTS(SELECT 1 FROM project_adr_reference p WHERE
  p.project_id=:project_id AND p.mode='FOLLOW' AND p.source_adr_id=a.id AND p.starts_at<=:as_of)))
  )
- SELECT a.id,r.id,a.topic_id,r.decision_statement,e.origin,r.scope,r.raw
+ SELECT a.id,r.id,a.topic_id,r.decision_statement,e.origin,r.scope
  FROM eligible e JOIN revision r ON e.id=r.id JOIN adr a ON a.id=r.adr_id
  ORDER BY a.id,r.id`, sql.Named("project_id", project), sql.Named("as_of", at))
 	if err != nil {
@@ -69,20 +66,16 @@ func contextSummary(tx *sql.Tx, project, at string) (object, error) {
 	var ordered []*contextEntry
 	for rows.Next() {
 		c := new(contextEntry)
-		var data []byte
 		var scope string
-		if err = rows.Scan(&c.id, &c.revision, &c.topic, &c.decision, &c.origin, &scope, &data); err != nil {
+		if err = rows.Scan(&c.id, &c.revision, &c.topic, &c.decision, &c.origin, &scope); err != nil {
 			return nil, err
 		}
 		if err = json.Unmarshal([]byte(scope), &c.scope); err != nil {
 			return nil, err
 		}
-		c.enabled, err = readFlag(data)
-		c.enabled = c.enabled || c.origin == "policy"
-		c.uncertain = err != nil || len(c.scope) != 1 || c.origin == "unknown"
+		c.uncertain = len(c.scope) != 1 || c.origin == "unknown"
 		if prev := entries[c.id]; prev != nil {
 			prev.uncertain = true
-			prev.enabled = prev.enabled || c.enabled
 			continue
 		}
 		ordered = append(ordered, c)
@@ -117,7 +110,7 @@ func contextSummary(tx *sql.Tx, project, at string) (object, error) {
 				}
 			case "retires":
 				c.withdrawal = true
-				if t != nil && t.origin != "common" && t.origin != "policy" {
+				if t != nil && t.origin != "common" {
 					if c.uncertain {
 						t.uncertain = true
 					} else {
@@ -172,8 +165,8 @@ func contextSummary(tx *sql.Tx, project, at string) (object, error) {
 			issues = append(issues, object{"id": c.id, "topicId": c.topic, "revisionId": c.revision})
 			continue
 		}
-		if c.enabled && winners[c.topic] == c.id {
-			decisions = append(decisions, object{"id": c.id, "revisionId": c.revision, "decision": c.decision, "scope": c.scope, "origin": c.origin})
+		if winners[c.topic] == c.id {
+			decisions = append(decisions, object{"id": c.id, "topicId": c.topic, "revisionId": c.revision, "decision": c.decision, "scope": c.scope, "origin": c.origin})
 		}
 	}
 	var started sql.NullString

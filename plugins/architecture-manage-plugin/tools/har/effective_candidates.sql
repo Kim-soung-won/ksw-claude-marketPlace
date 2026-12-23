@@ -36,18 +36,6 @@ picked AS (
         AND NOT EXISTS (SELECT 1 FROM json_each(v.scope) WHERE key<>'projectId')
     )
   UNION ALL
-  SELECT e.id,'policy' FROM eligible e JOIN adr a ON a.id=e.adr_id JOIN revision r ON r.id=e.id
-  WHERE a.project_id IS NULL AND adr_flag(r.raw,'policy')=1
-    AND json_type(r.scope,'$.common')='true' AND json_type(r.scope,'$.projectId') IS NULL
-    AND e.adr_id NOT IN (SELECT adr_id FROM following)
-    AND NOT EXISTS (
-      SELECT 1 FROM eligible w JOIN adr o ON o.id=w.adr_id
-      JOIN revision v ON v.id=w.id JOIN relation t ON t.source_revision_id=w.id
-      WHERE o.project_id=:project_id AND t.kind='retires' AND t.target_adr_id=e.adr_id
-        AND json_extract(v.scope,'$.projectId')=:project_id
-        AND NOT EXISTS (SELECT 1 FROM json_each(v.scope) WHERE key<>'projectId')
-    )
-  UNION ALL
   SELECT i.source_revision_id,'inherited' FROM project_adr_reference i
   JOIN project p ON p.id=i.project_id JOIN adr a ON a.id=i.source_adr_id
   WHERE i.project_id=:project_id AND i.mode='PIN' AND i.starts_at<=:as_of

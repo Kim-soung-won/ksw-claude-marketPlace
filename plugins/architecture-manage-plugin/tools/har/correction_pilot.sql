@@ -21,8 +21,7 @@ SELECT c.id FROM correction c
 LEFT JOIN revision v ON v.id=c.revision_id
 LEFT JOIN adr a ON a.id=v.adr_id
 LEFT JOIN review r ON r.id=c.review_id
-LEFT JOIN glossary g ON g.id=c.glossary_id
-WHERE a.project_id<>c.project_id OR r.project_id<>c.project_id OR g.project_id<>c.project_id;
+WHERE a.project_id<>c.project_id OR r.project_id<>c.project_id;
 CREATE TRIGGER check_correction_scope AFTER INSERT ON correction BEGIN
   SELECT RAISE(ABORT,'correction scope mismatch')
     WHERE EXISTS(SELECT 1 FROM correction_scope_conflict WHERE id=NEW.id);

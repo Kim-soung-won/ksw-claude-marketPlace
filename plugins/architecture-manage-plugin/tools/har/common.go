@@ -35,7 +35,7 @@ func commonList(tx *sql.Tx, project, at string) (object, error) {
 	rows, err := tx.Query(selected+`, applied AS (SELECT adr_id,origin FROM (`+candidates+`))
  SELECT a.id,a.topic_id,s.id,s.decision_statement,s.raw,
   (SELECT origin FROM applied p WHERE p.adr_id=a.id),
-  EXISTS(SELECT 1 FROM project_adr_reference f WHERE f.project_id=:project_id AND f.mode='FOLLOW' AND f.source_adr_id=a.id),
+  EXISTS(SELECT 1 FROM project_adr_reference f WHERE f.project_id=:project_id AND f.mode='FOLLOW' AND f.source_adr_id=a.id AND f.starts_at<=:as_of),
   (SELECT json_group_array(json_object('kind',e.kind,'id',o.id)) FROM latest_relation e JOIN adr o ON o.id=e.source_adr_id
     WHERE e.target_adr_id=a.id AND o.project_id=:project_id AND e.kind IN ('supersedes','retires','exceptionTo'))
  FROM adr a JOIN selected s ON s.adr_id=a.id
@@ -54,7 +54,6 @@ func commonList(tx *sql.Tx, project, at string) (object, error) {
 			return nil, err
 		}
 		policy, _ := readBool(raw, "policy")
-		always, _ := readFlag(raw)
 		kind := "optional"
 		if policy {
 			kind = "policy"
@@ -67,7 +66,7 @@ func commonList(tx *sql.Tx, project, at string) (object, error) {
 			state = "followedNotEffective"
 		}
 		list = append(list, object{"id": id, "topicId": topic, "revisionId": revision, "decision": decision, "kind": kind,
-			"alwaysRead": always, "followed": followed, "state": state, "projectRelations": json.RawMessage(replaced)})
+			"followed": followed, "state": state, "projectRelations": json.RawMessage(replaced)})
 	}
 	return object{"projectId": project, "asOf": at, "common": list}, rows.Err()
 }

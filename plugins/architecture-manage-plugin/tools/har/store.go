@@ -34,6 +34,10 @@ func projectID(explicit string) (string, error) {
 }
 
 func openStore(file string, init, write bool) (*sql.DB, error) {
+	return openStoreMode(file, init, write, "")
+}
+
+func openStoreMode(file string, init, write bool, command string) (*sql.DB, error) {
 	memory := file == ":memory:"
 	if !memory {
 		if init {
@@ -73,14 +77,14 @@ func openStore(file string, init, write bool) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if err = prepare(db, init); err != nil {
+	if err = prepare(db, init, command); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("%s: %w", file, err)
 	}
 	return db, nil
 }
 
-func prepare(db *sql.DB, initialize bool) error {
+func prepare(db *sql.DB, initialize bool, command string) error {
 	if _, err := db.Exec("PRAGMA foreign_keys=ON; PRAGMA recursive_triggers=ON;"); err != nil {
 		return err
 	}
@@ -114,7 +118,7 @@ func prepare(db *sql.DB, initialize bool) error {
 		if _, err = tx.Exec(fmt.Sprintf("PRAGMA application_id=%d", appID)); err != nil {
 			return err
 		}
-	} else if app != appID || version != 2 {
+	} else if app != appID || (version != 2 && version != 3) {
 		return fmt.Errorf("지원하지 않는 DB 형식 (app=%d, version=%d)", app, version)
 	}
 	var tables, guards, fk, recursive int
@@ -125,10 +129,25 @@ func prepare(db *sql.DB, initialize bool) error {
 	if err != nil {
 		return err
 	}
-	if tables != 23 || guards != 7 || fk != 1 || recursive != 1 {
+	expected := 22
+	if version == 2 {
+		expected = 23
+	}
+	if tables != expected || guards != 7 || fk != 1 || recursive != 1 {
 		return errors.New("스키마 또는 기록 보호 규칙이 누락됐습니다")
 	}
-	// 기존 v2 저장소는 명시적인 init에서만 확장한다. 조회와 백업은 이전 형식도 지원한다.
+	if version == 2 {
+		switch command {
+		case "backup":
+			return tx.Commit()
+		case "init":
+			if err := migrateGlossary(tx); err != nil {
+				return err
+			}
+		default:
+			return errors.New("기존 DB는 har backup 후 har init으로 공통 사전 형식으로 이관하세요")
+		}
+	}
 	if initialize && app == appID {
 		var found int
 		if err := tx.QueryRow("SELECT count(*) FROM pragma_table_info('project') WHERE name='last_reviewed_commit'").Scan(&found); err != nil {
@@ -171,7 +190,7 @@ func backup(db *sql.DB, destination string) (object, error) {
 	if _, err = db.Exec("VACUUM INTO ?", path); err != nil {
 		return nil, err
 	}
-	copyDB, err := openStore(path, false, true)
+	copyDB, err := openStoreMode(path, false, true, "backup")
 	if err != nil {
 		return nil, err
 	}
@@ -192,4 +211,39 @@ func backup(db *sql.DB, destination string) (object, error) {
 	}
 	complete = true
 	return object{"backup": path, "integrity": integrity}, nil
+}
+
+// 기존 프로젝트의 정의나 외부 계약을 임의로 공통화하거나 삭제하지 않는다.
+func migrateGlossary(tx *sql.Tx) error {
+	var local, exceptions int
+	if err := tx.QueryRow("SELECT (SELECT count(project_id) FROM glossary), (SELECT count(*) FROM project_code_exception)").Scan(&local, &exceptions); err != nil {
+		return err
+	}
+	if local != 0 || exceptions != 0 {
+		return fmt.Errorf("이관 보류: 프로젝트 전용 용어 %d건, 외부 코드 예외 %d건. 백업 후 해당 프로젝트로 분리하세요", local, exceptions)
+	}
+	_, err := tx.Exec(`DROP VIEW correction_scope_conflict;
+ CREATE VIEW correction_scope_conflict AS
+ SELECT c.id FROM correction c
+ LEFT JOIN revision v ON v.id=c.revision_id
+ LEFT JOIN adr a ON a.id=v.adr_id
+ LEFT JOIN review r ON r.id=c.review_id
+ WHERE a.project_id<>c.project_id OR r.project_id<>c.project_id;
+ DROP TABLE project_code_exception;
+ DROP INDEX glossary_local;
+ DROP INDEX glossary_shared;
+ ALTER TABLE glossary DROP COLUMN project_id;
+ CREATE UNIQUE INDEX glossary_shared ON glossary(meaning_scope,english_name);
+ PRAGMA user_version=3;`)
+	if err != nil {
+		return err
+	}
+	var violations int
+	if err = tx.QueryRow("SELECT count(*) FROM pragma_foreign_key_check").Scan(&violations); err != nil {
+		return err
+	}
+	if violations != 0 {
+		return fmt.Errorf("사전 이관 중 외래 키 위반 %d건", violations)
+	}
+	return nil
 }

@@ -327,3 +327,68 @@ func TestProjectCheckpoint(t *testing.T) {
 		db.Close()
 	}
 }
+
+// 이전 스키마의 공통 데이터는 보존하고 귀속된 데이터는 자동 전환하지 않는다.
+func TestCommonGlossaryMigration(t *testing.T) {
+	for _, kind := range []string{"shared", "local", "external"} {
+		t.Run(kind, func(t *testing.T) {
+			path := central(t)
+			db, err := openStore(path, false, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = db.Exec(`DROP INDEX glossary_shared;
+ ALTER TABLE glossary ADD COLUMN project_id TEXT REFERENCES project(id);
+ CREATE UNIQUE INDEX glossary_local ON glossary(project_id,meaning_scope,english_name);
+ CREATE UNIQUE INDEX glossary_shared ON glossary(meaning_scope,english_name) WHERE project_id IS NULL;
+ CREATE TABLE project_code_exception(project_id TEXT,code_meaning_id TEXT,boundary TEXT,external_code TEXT,exception_reason TEXT);
+ INSERT INTO project(id,name) VALUES('demo','demo');
+ INSERT INTO glossary(id,meaning_scope,english_name,definition_ko) VALUES('g','order','status','상태');
+ INSERT INTO word VALUES('w','status','상태');
+ INSERT INTO term_component VALUES('g',1,'w');
+ INSERT INTO code_meaning VALUES('c','g','Paid','결제됨','PAID');
+ PRAGMA user_version=2;`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch kind {
+			case "local":
+				_, err = db.Exec("UPDATE glossary SET project_id='demo'")
+			case "external":
+				_, err = db.Exec("INSERT INTO project_code_exception VALUES('demo','c','pay','00','계약')")
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			db.Close()
+			rejectCommand(t, "status")
+			command(t, "backup", filepath.Join(t.TempDir(), "old.db"))
+			if kind == "shared" {
+				command(t, "init")
+				if command(t, "init")["tables"] != float64(22) {
+					t.Fatal("테이블 개수")
+				}
+				db, err = openStore(path, false, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer db.Close()
+				var value string
+				if err = db.QueryRow("SELECT recommended_code FROM code_meaning WHERE group_term_id='g'").Scan(&value); err != nil || value != "PAID" {
+					t.Fatal(value, err)
+				}
+				return
+			}
+			rejectCommand(t, "init")
+			db, err = openStoreMode(path, false, false, "backup")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			var count int
+			if err = db.QueryRow("SELECT (SELECT count(project_id) FROM glossary)+(SELECT count(*) FROM project_code_exception)").Scan(&count); err != nil || count != 1 {
+				t.Fatal(count, err)
+			}
+		})
+	}
+}
