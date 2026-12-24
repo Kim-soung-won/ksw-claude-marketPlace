@@ -50,7 +50,37 @@ func storeCLI(name string, args []string, write bool, body func(*sql.Tx, project
 	if err != nil {
 		return nil, err
 	}
-	p, err := storePath(*path)
+	return withStore(*path, write, func(tx *sql.Tx) (object, error) {
+		if !write {
+			return body(tx, cfg, f)
+		}
+		warnings, err := registerProject(tx, cfg)
+		if err != nil {
+			return nil, err
+		}
+		result, err := body(tx, cfg, f)
+		if err != nil {
+			return nil, err
+		}
+		if len(warnings) > 0 {
+			result["warnings"] = warnings
+		}
+		return result, nil
+	})
+}
+
+func commonStoreCLI(name string, args []string, write bool, body func(*sql.Tx) (object, error)) (object, error) {
+	f := flag.NewFlagSet(name, flag.ContinueOnError)
+	path := f.String("db", "", "SQLite 경로")
+	f.String("project", "", "공통 사전 명령에서는 사용하지 않음")
+	if err := f.Parse(args); err != nil {
+		return nil, err
+	}
+	return withStore(*path, write, body)
+}
+
+func withStore(path string, write bool, body func(*sql.Tx) (object, error)) (object, error) {
+	p, err := storePath(path)
 	if err != nil {
 		return nil, err
 	}
@@ -64,21 +94,11 @@ func storeCLI(name string, args []string, write bool, body func(*sql.Tx, project
 		return nil, err
 	}
 	defer tx.Rollback()
-	if write {
-		warnings, err := registerProject(tx, cfg)
-		if err != nil {
-			return nil, err
-		}
-		result, err := body(tx, cfg, f)
-		if err != nil {
-			return nil, err
-		}
-		if len(warnings) > 0 {
-			result["warnings"] = warnings
-		}
-		return result, tx.Commit()
+	result, err := body(tx)
+	if err != nil || !write {
+		return result, err
 	}
-	return body(tx, cfg, f)
+	return result, tx.Commit()
 }
 
 func emit(out io.Writer, result object, err error) error {

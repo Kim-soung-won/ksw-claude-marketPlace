@@ -279,7 +279,9 @@ func syncCLI(args []string, in io.Reader, out io.Writer) error {
 	}
 	var result object
 	if !apply {
-		result, err = scanGit(r)
+		if result, err = scanGit(r); err == nil {
+			result["projectRegistered"], err = projectRegistered(db, project)
+		}
 	} else {
 		result, err = report.save(db, r)
 	}

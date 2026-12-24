@@ -1,6 +1,6 @@
 # Review 기록 절차
 
-실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB를 백업하고 공통 사전으로 이관할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
+실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB를 백업하고 공통 사전으로 이관할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 등록 여부는 `har context`나 `har sync scan`의 projectRegistered로 확인한다. false인 프로젝트에 처음 쓰기 전에는 projectId를 보여 주고 개발자의 확인을 받는다. 첫 쓰기가 프로젝트를 등록하면 결과의 warnings에 표시된다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
 
 HAR은 하네스 자체의 결정을 담은 ADR이다. `har`는 CLI 명령이다. 기존 순번 ID(ADR-001, HAR-001 등)는 유지하고 신규 ADR은 `har id`의 22자 UUID를 그대로 쓴다. 문서 파일명은 `<ID>.md`로 둔다. 중앙 저장소 전체에서 같은 ID를 다른 문서에 사용하지 않는다.
 

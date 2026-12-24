@@ -148,6 +148,17 @@ func TestGlossary(t *testing.T) {
 	if len(words) != 1 || len(words[0].(object)["abbreviations"].([]any)) != 1 {
 		t.Fatal(words)
 	}
+	t.Chdir(t.TempDir())
+	if err := os.Mkdir(".git", 0700); err != nil {
+		t.Fatal(err)
+	}
+	if found := command(t, "term", "find", "order"); len(found["terms"].([]any)) != 2 {
+		t.Fatal("설정 없는 저장소에서 공통 사전 조회 실패", found)
+	}
+	saved := mustStdin(t, `{"englishName":"order date","meaningScope":"주문","definition":"주문한 날짜","words":[{"spelling":"date","meaning":"날짜"}]}`, "term", "add")
+	if saved["warnings"] != nil || command(t, "status")["projects"] != float64(0) {
+		t.Fatal("공통 용어 등록이 프로젝트를 등록함", saved)
+	}
 }
 
 func jsonDecode(b []byte, v any) error { return json.Unmarshal(b, v) }

@@ -52,8 +52,8 @@ HAR에서 설계한 기능은 아래 명령으로 기록한다. 테이블이 있
 | 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history` | Agent가 설계와 맥락을 대조해 재검토 대안을 기록하고 근거와 예외 사유를 사후 안내한다 |
 | 판단 교정과 오귀속 ADR 삭제 | 017, 071, 074, 077 | `correction add`, `correction list`, `correction delete-adr` | 다른 기록이 참조하는 ADR은 삭제할 수 없다 |
 | 장애·실험 근거 | 004, 014, 029, 040 | `evidence add`, `review show`, ADR 조회의 evidence | 근거 수정·삭제는 지원하지 않는다 |
-| 용어 사전과 명명 점검 | 015, 016, 054~062, 073 | `term add`, `term domain`, `term code`, `term find` | 코드의 이름을 자동으로 훑어 점검하지는 않는다 |
-| 작업 위치·Remote 대조, 개발 시작일, 프로젝트 시간대 | 003, 051, 063 | project.yaml의 `timeZone`·`startedOn`, 쓰기 명령의 warnings, `context`의 startedOn | 한 번 고정한 시간대·시작일은 CLI로 바꾸지 않는다 |
+| 용어 사전과 명명 점검 | 015, 016, 054~062, 073 | `term add`, `term domain`, `term code`, `term find` | 프로젝트 설정 없이 동작하고 프로젝트를 등록하지 않는다. 코드의 이름을 자동으로 훑어 점검하지는 않는다 |
+| 작업 위치·Remote 대조, 개발 시작일, 프로젝트 시간대 | 003, 051, 063 | project.yaml의 `timeZone`·`startedOn`, 쓰기 명령의 warnings(신규 프로젝트 등록 포함), `context`·`sync scan`의 projectRegistered, `context`의 startedOn | 한 번 고정한 시간대·시작일은 CLI로 바꾸지 않는다 |
 | 역방향 관계와 관련 속성 조회 | 031, 032, 048 | ADR 조회의 referencedBy·reviews·evidence | 의존 결정의 영향 판단은 Agent와 개발자가 한다 |
 | 기기 간 DB 병합과 복원 | 019 | `backup`, `merge --from`, `merge --check` | 충돌이 있으면 전체를 보류한다. 한쪽 기기에서 정리한 뒤 다시 병합한다 |
 

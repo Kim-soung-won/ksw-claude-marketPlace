@@ -173,7 +173,11 @@ func contextSummary(tx *sql.Tx, project, at string) (object, error) {
 	if err = tx.QueryRow("SELECT started_on FROM project WHERE id=?", project).Scan(&started); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
-	result := object{"projectId": project, "asOf": at, "decisions": decisions, "needsReview": issues}
+	registered, err := projectRegistered(tx, project)
+	if err != nil {
+		return nil, err
+	}
+	result := object{"projectId": project, "projectRegistered": registered, "asOf": at, "decisions": decisions, "needsReview": issues}
 	if started.Valid {
 		result["startedOn"] = started.String
 	}

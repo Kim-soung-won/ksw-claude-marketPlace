@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"strings"
@@ -52,12 +51,12 @@ func termCLI(args []string, in io.Reader, out io.Writer) error {
 	action := args[0]
 	if action == "find" {
 		if len(args) < 2 || strings.HasPrefix(args[1], "-") {
-			return errors.New("har term find QUERY [--project ID]")
+			return errors.New("har term find QUERY")
 		}
 		query := args[1]
-		result, err := storeCLI("term find", args[2:], false, func(tx *sql.Tx, cfg projectConfig, _ *flag.FlagSet) (object, error) {
+		result, err := commonStoreCLI("term find", args[2:], false, func(tx *sql.Tx) (object, error) {
 			return findTerms(tx, query)
-		}, nil)
+		})
 		return emit(out, result, err)
 	}
 	var save func(*sql.Tx) (object, error)
@@ -83,9 +82,7 @@ func termCLI(args []string, in io.Reader, out io.Writer) error {
 	default:
 		return errors.New("지원하지 않는 term 명령")
 	}
-	result, err := storeCLI("term "+action, args[1:], true, func(tx *sql.Tx, cfg projectConfig, _ *flag.FlagSet) (object, error) {
-		return save(tx)
-	}, nil)
+	result, err := commonStoreCLI("term "+action, args[1:], true, save)
 	return emit(out, result, err)
 }
 

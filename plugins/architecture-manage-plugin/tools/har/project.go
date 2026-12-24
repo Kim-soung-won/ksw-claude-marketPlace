@@ -87,6 +87,17 @@ func projectZone(tx interface {
 	return time.LoadLocation(name)
 }
 
+func projectRegistered(q interface {
+	QueryRow(string, ...any) *sql.Row
+}, id string) (bool, error) {
+	var found int
+	err := q.QueryRow("SELECT 1 FROM project WHERE id=?", id).Scan(&found)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
 func remoteHint(root string) string {
 	out, err := exec.Command("git", "-C", root, "remote", "get-url", "origin").Output()
 	if err != nil {
@@ -100,8 +111,14 @@ func registerProject(tx *sql.Tx, cfg projectConfig) ([]string, error) {
 	if cfg.ID == "" {
 		return nil, nil
 	}
-	if _, err := tx.Exec("INSERT OR IGNORE INTO project(id,name) VALUES(?,?)", cfg.ID, cfg.ID); err != nil {
+	inserted, err := tx.Exec("INSERT OR IGNORE INTO project(id,name) VALUES(?,?)", cfg.ID, cfg.ID)
+	if err != nil {
 		return nil, err
+	}
+	if n, err := inserted.RowsAffected(); err != nil {
+		return nil, err
+	} else if n == 1 {
+		warnings = append(warnings, fmt.Sprintf("프로젝트 %s를 DB에 새로 등록했습니다. 의도한 프로젝트인지 개발자에게 알리세요", cfg.ID))
 	}
 	for _, field := range []struct{ column, value string }{{"time_zone", cfg.TimeZone}, {"started_on", cfg.StartedOn}} {
 		if field.value == "" {
@@ -125,7 +142,7 @@ func registerProject(tx *sql.Tx, cfg projectConfig) ([]string, error) {
 	}
 	remote := remoteHint(cfg.Root)
 	var owner string
-	err := tx.QueryRow("SELECT project_id FROM workspace WHERE root=?", cfg.Root).Scan(&owner)
+	err = tx.QueryRow("SELECT project_id FROM workspace WHERE root=?", cfg.Root).Scan(&owner)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		if _, err = tx.Exec("INSERT INTO workspace(root,project_id,remote_hint) VALUES(?,?,?)", cfg.Root, cfg.ID, nullable(remote)); err != nil {

@@ -10,9 +10,9 @@ allowed-tools: Bash(har --doctor), Bash(har status), Bash(har context), Bash(har
 
 ## 작업 시작
 
-1. 프로젝트 루트에서 실행한다. Claude Code에서는 플러그인의 bin/har가 PATH에 연결되므로 `har`를 직접 호출한다. Codex 등에서 경로가 없거나 동명 명령과 충돌하면 이 SKILL.md가 있는 디렉터리 기준 `../../bin/har`의 절대 경로를 인용해 사용한다. 동봉한 실행 파일은 macOS Apple Silicon용이다. 지원하지 않는 환경에서는 Markdown을 확인하고 DB 미저장을 알린다. 대상 저장소를 작업 디렉터리로 두고 `har status`와 `.architecture/project.yaml`의 projectId를 확인한다. 설정이나 DB를 찾지 못하면 임의 프로젝트로 기록하지 않는다. 초기 설정과 명령은 [기록 절차](references/record.md)를 따른다.
+1. 프로젝트 루트에서 실행한다. Claude Code에서는 플러그인의 bin/har가 PATH에 연결되므로 `har`를 직접 호출한다. Codex 등에서 경로가 없거나 동명 명령과 충돌하면 이 SKILL.md가 있는 디렉터리 기준 `../../bin/har`의 절대 경로를 인용해 사용한다. 동봉한 실행 파일은 macOS Apple Silicon용이다. 지원하지 않는 환경에서는 Markdown을 확인하고 DB 미저장을 알린다. 대상 저장소를 작업 디렉터리로 두고 `har status`와 `.architecture/project.yaml`의 projectId를 확인한다. 설정이나 DB를 찾지 못하면 임의 프로젝트로 기록하지 않는다. 공통 용어 명령(`har term`)은 프로젝트 설정 없이 동작하므로 명명·용어 작업은 설정이 없어도 진행한다. 조회가 실패해도 다른 프로젝트 ID를 빌리거나 SQLite를 직접 읽지 않고 실패 사실을 알린다. `har context`나 `har sync scan`의 projectRegistered가 false이면 DB에 없는 프로젝트다. 이 프로젝트에 처음 쓰기 전에 projectId를 보여 주고 등록할지 개발자에게 확인한다. 초기 설정과 명령은 [기록 절차](references/record.md)를 따른다.
 2. 작업 목적과 변경 영향을 보고 [관련 ADR과 근거](references/context.md)를 언제, 얼마나 조회할지 판단한다. 특정 문서의 우선순위나 필수 조회 순서를 지정하지 않는다.
-3. Git 프로젝트에서 관리 작업을 시작·재개할 때 [Git 변경 검토](references/sync.md)에 따라 `har sync scan`을 실행한다. 변경이 있으면 실제 diff와 기존 후보를 대조한 뒤 `sync apply`로 필요한 Review와 검토 지점을 함께 저장한다. 조회 전용 요청에서는 쓰지 않는다.
+3. Git 프로젝트에서 관리 작업, 즉 설계 질문의 검토·기록·재개·채택이나 Git 변경 검토를 시작·재개할 때 [Git 변경 검토](references/sync.md)에 따라 `har sync scan`을 실행한다. 변경이 있으면 실제 diff와 기존 후보를 대조한 뒤 `sync apply`로 필요한 Review와 검토 지점을 함께 저장한다. 조회 전용 요청과 명명·용어 조회만 하는 작업에서는 쓰지 않는다. 명명 중 설계 질문을 발견하면 그때 관리 작업으로 전환한다.
 4. 미결 검토를 인계할 때는 `har review list`로 건수를 알리고 작업과 관련된 후보를 살핀다. 공통 결정 자체를 다룰 때만 Review 명령에 --common을 쓴다.
 5. 신규 프로젝트의 목표와 제약, 검증할 동작을 구체화하고 최초 설계안을 개발자와 검토한다. 공통 원칙을 포함해 개발자가 채택한 공통 결정만 [부가 기록](references/knowledge.md)에 따라 follow한다. 실제 채택된 결정과 충돌하면 해당 구현을 멈추고 근거와 대안을 설명한다. 승인된 범위의 예외는 재승인을 요구하지 않는다.
 

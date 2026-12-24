@@ -62,14 +62,18 @@ func TestSyncWorkflow(t *testing.T) {
 	git := syncRepo(t)
 	rejectCommand(t, "sync", "scan")
 	scan := func() object { return command(t, "sync", "scan", "--branch", "trunk") }
-	first := scan()["range"].(object)
-	if first["base"] != "" || first["tip"] != git("rev-parse", "HEAD") {
-		t.Fatal(first)
+	initial := scan()
+	first := initial["range"].(object)
+	if first["base"] != "" || first["tip"] != git("rev-parse", "HEAD") || initial["projectRegistered"] != false {
+		t.Fatal(initial)
 	}
 	applyReport(t, first, []object{}, "", false)
-	applyReport(t, first, []object{}, "초기 설정", true)
-	if scan()["upToDate"] != true {
-		t.Fatal("not advanced")
+	applied := applyReport(t, first, []object{}, "초기 설정", true)
+	if notices, _ := applied["warnings"].([]any); len(notices) != 1 || !strings.Contains(notices[0].(string), "demo를 DB에 새로 등록") {
+		t.Fatal(applied)
+	}
+	if advanced := scan(); advanced["upToDate"] != true || advanced["projectRegistered"] != true {
+		t.Fatal("not advanced", advanced)
 	}
 	git("update-ref", "refs/remotes/origin/trunk", "HEAD")
 	git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk")
