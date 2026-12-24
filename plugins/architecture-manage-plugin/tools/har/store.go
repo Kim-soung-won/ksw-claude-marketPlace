@@ -118,7 +118,7 @@ func prepare(db *sql.DB, initialize bool, command string) error {
 		if _, err = tx.Exec(fmt.Sprintf("PRAGMA application_id=%d", appID)); err != nil {
 			return err
 		}
-	} else if app != appID || (version != 2 && version != 3) {
+	} else if app != appID || (version != 2 && version != 3 && version != 4) {
 		return fmt.Errorf("지원하지 않는 DB 형식 (app=%d, version=%d)", app, version)
 	}
 	var tables, guards, fk, recursive int
@@ -148,7 +148,21 @@ func prepare(db *sql.DB, initialize bool, command string) error {
 			return errors.New("기존 DB는 har backup 후 har init으로 공통 사전 형식으로 이관하세요")
 		}
 	}
-	if initialize && app == appID {
+	if version == 2 || version == 3 {
+		if command == "backup" {
+			return tx.Commit()
+		}
+		if command != "init" {
+			return errors.New("기존 DB는 har backup 후 har init으로 관계 형식(v4)에 이관하세요")
+		}
+		if err := migrateRelations(tx); err != nil {
+			return fmt.Errorf("관계 이관 실패: %w", err)
+		}
+	}
+	var protected int
+ if err=tx.QueryRow(`SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name IN ('check_relation','preserve_extraction_origin')`).Scan(&protected); err!=nil{return err}
+ if protected!=2 {return errors.New("분리 출처 보호 규칙이 누락됐습니다")}
+ if initialize && app == appID {
 		var found int
 		if err := tx.QueryRow("SELECT count(*) FROM pragma_table_info('project') WHERE name='last_reviewed_commit'").Scan(&found); err != nil {
 			return err
@@ -244,6 +258,47 @@ func migrateGlossary(tx *sql.Tx) error {
 	}
 	if violations != 0 {
 		return fmt.Errorf("사전 이관 중 외래 키 위반 %d건", violations)
+	}
+	return nil
+}
+
+// relation의 CHECK를 확장한다. 기존 판본의 관계를 먼저 복원한 다음 추가·변경 방지 규칙을 복구한다.
+func migrateRelations(tx *sql.Tx) error {
+	schema, err := ddl.ReadFile("adr.sql")
+	if err != nil {
+		return err
+	}
+	_, tail, ok := strings.Cut(string(schema), "-- BEGIN relation-v4")
+	definition, _, end := strings.Cut(tail, "-- END relation-v4")
+	if !ok || !end {
+		return errors.New("relation DDL 누락")
+	}
+	history, err := ddl.ReadFile("history.sql")
+	if err != nil {
+		return err
+	}
+	_, tail, ok = strings.Cut(string(history), "-- BEGIN relation-guards")
+	guards, _, end := strings.Cut(tail, "-- END relation-guards")
+	if !ok || !end {
+		return errors.New("관계 보호 규칙 누락")
+	}
+	_, err = tx.Exec(`CREATE TEMP TABLE old_relation AS SELECT * FROM relation;
+DROP VIEW latest_relation;
+DROP TRIGGER IF EXISTS preserve_extraction_origin;
+DROP TABLE relation;
+` + definition + `
+INSERT INTO relation SELECT * FROM old_relation;
+DROP TABLE old_relation;
+` + guards + "PRAGMA user_version=4;")
+	if err != nil {
+		return err
+	}
+	var violations int
+	if err = tx.QueryRow("SELECT count(*) FROM pragma_foreign_key_check").Scan(&violations); err != nil {
+		return err
+	}
+	if violations != 0 {
+		return fmt.Errorf("관계 이관 중 외래 키 위반 %d건", violations)
 	}
 	return nil
 }

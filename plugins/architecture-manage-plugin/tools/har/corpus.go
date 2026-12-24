@@ -109,7 +109,7 @@ func parse(path string, b []byte, project string) (document, error) {
 	if _, err = time.Parse(time.DateOnly, d.Recorded); err != nil {
 		return d, errors.New("recordedAt은 YYYY-MM-DD 형식이어야 합니다")
 	}
-	for _, k := range []string{"relatedTo", "dependsOn", "supersedes", "retires", "exceptionTo"} {
+	for _, k := range []string{"relatedTo", "dependsOn", "supersedes", "retires", "exceptionTo", "extractedFrom"} {
 		nodes, ok := d.Fields[k]
 		if !ok {
 			continue
@@ -135,6 +135,13 @@ func parse(path string, b []byte, project string) (document, error) {
 				}
 			default:
 				return d, errors.New("관계 형식 오류")
+			}
+			if k == "extractedFrom" {
+				origin, _ := e.Details["originRevisionId"].(string)
+				part, _ := e.Details["part"].(string)
+				if e.Reason == nil || strings.TrimSpace(*e.Reason) == "" || strings.TrimSpace(origin) == "" || strings.TrimSpace(part) == "" {
+					return d, errors.New("extractedFrom에는 reason, details.originRevisionId, details.part 문자열이 필요합니다")
+				}
 			}
 			e.Kind = k
 			d.edges = append(d.edges, e)

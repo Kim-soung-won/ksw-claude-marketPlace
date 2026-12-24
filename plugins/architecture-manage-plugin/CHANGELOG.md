@@ -1,5 +1,11 @@
 # Changelog — architecture-manage-plugin
 
+## [0.9.0] - 2026-12-24
+
+### 추가
+- 기존 ADR에서 분리한 항목을 extractedFrom으로 기록한다. 분리 당시 판본의 소속을 검사하고 양방향 조회에 분리 항목과 원본 판본 ID를 표시한다.
+- SQLite v4는 테이블 22개를 유지한다. 기존 v2·v3 DB는 백업한 후 har init으로 이관한다.
+
 ## [0.8.3] - 2026-12-24
 
 ### 변경

@@ -1,4 +1,4 @@
--- v3 기본 스키마. 설치 순서는 store.go에서 관리한다.
+-- v4 기본 스키마. 설치 순서는 store.go에서 관리한다.
 -- 모든 쓰기 연결은 외래 키와 재귀 트리거를 사용한다.
 PRAGMA foreign_keys = ON;
 PRAGMA recursive_triggers = ON;
@@ -143,14 +143,18 @@ WHEN NEW.mode='PIN' AND NOT EXISTS (
 BEGIN SELECT RAISE(ABORT,'unresolved or stale fork revision'); END;
 
 -- 판본마다 해당 시점의 관계 전체를 기록한다.
+-- BEGIN relation-v4
 CREATE TABLE relation (
   source_revision_id TEXT NOT NULL REFERENCES revision(id),
-  kind TEXT NOT NULL CHECK(kind IN ('dependsOn','relatedTo','supersedes','retires','exceptionTo')),
+  kind TEXT NOT NULL CHECK(kind IN ('dependsOn','relatedTo','supersedes','retires','exceptionTo','extractedFrom')),
   target_adr_id TEXT NOT NULL REFERENCES adr(id),
   relation_reason TEXT, discovered_at TEXT,
   details TEXT NOT NULL DEFAULT '{}' CHECK(json_type(details)='object'),
   PRIMARY KEY(source_revision_id,kind,target_adr_id),
-  CHECK(kind<>'dependsOn' OR coalesce(length(trim(relation_reason)),0)>0)
+  CHECK(kind NOT IN ('dependsOn','extractedFrom') OR coalesce(length(trim(relation_reason)),0)>0),
+  CHECK(kind <> 'extractedFrom' OR (
+    json_type(details,'$.originRevisionId') IS 'text' AND length(trim(details->>'$.originRevisionId'))>0 AND
+    json_type(details,'$.part') IS 'text' AND length(trim(details->>'$.part'))>0))
 ) STRICT;
 CREATE INDEX reverse_relation ON relation(target_adr_id,kind);
 CREATE VIEW latest_relation AS SELECT r.adr_id AS source_adr_id,e.*
@@ -158,7 +162,15 @@ CREATE VIEW latest_relation AS SELECT r.adr_id AS source_adr_id,e.*
 CREATE TRIGGER check_relation BEFORE INSERT ON relation BEGIN
   SELECT RAISE(ABORT,'self reference') WHERE NEW.target_adr_id=
     (SELECT adr_id FROM revision WHERE id=NEW.source_revision_id);
+  SELECT RAISE(ABORT,'extractedFrom: originRevisionId must belong to target ADR')
+    WHERE NEW.kind='extractedFrom' AND NOT EXISTS (
+      SELECT 1 FROM revision WHERE adr_id=NEW.target_adr_id AND id=(NEW.details->>'$.originRevisionId'));
 END;
+CREATE TRIGGER preserve_extraction_origin BEFORE DELETE ON revision
+WHEN EXISTS(SELECT 1 FROM relation WHERE target_adr_id=OLD.adr_id AND kind='extractedFrom'
+            AND (details->>'$.originRevisionId')=OLD.id)
+BEGIN SELECT RAISE(ABORT,'preserve extraction origin'); END;
+-- END relation-v4
 
 -- 최초 ADR 전에 검토할 수 있다. 채택 시 정확한 결과 판본을 가리킨다.
 CREATE TABLE review (
@@ -367,5 +379,5 @@ CREATE TABLE code_meaning (
   recommended_code TEXT NOT NULL COLLATE NOCASE CHECK(length(trim(recommended_code))>0),
   UNIQUE(group_term_id,meaning_name), UNIQUE(group_term_id,recommended_code)
 ) STRICT;
-PRAGMA user_version=3;
+PRAGMA user_version=4;
 COMMIT;

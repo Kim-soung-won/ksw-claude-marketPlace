@@ -15,9 +15,15 @@ BEGIN SELECT RAISE(ABORT,'review closed'); END;
 CREATE TRIGGER no_late_utterance BEFORE INSERT ON utterance
 WHEN (SELECT review_status_code FROM review WHERE id=NEW.review_id)='COMPLETED'
 BEGIN SELECT RAISE(ABORT,'review closed'); END;
+-- BEGIN relation-guards
+CREATE TRIGGER freeze_relation_UPDATE BEFORE UPDATE ON relation
+        BEGIN SELECT RAISE(ABORT,'preserve relation'); END;
+CREATE TRIGGER freeze_relation_DELETE BEFORE DELETE ON relation
+        BEGIN SELECT RAISE(ABORT,'preserve relation'); END;
 CREATE TRIGGER no_late_edge BEFORE INSERT ON relation
 WHEN EXISTS(SELECT 1 FROM revision WHERE id=NEW.source_revision_id)
 BEGIN SELECT RAISE(ABORT,'revision closed'); END;
+-- END relation-guards
 CREATE TRIGGER check_prepared_edges BEFORE INSERT ON revision
 WHEN EXISTS(SELECT 1 FROM relation WHERE source_revision_id=NEW.id AND target_adr_id=NEW.adr_id)
 BEGIN SELECT RAISE(ABORT,'self reference'); END;
@@ -39,10 +45,6 @@ CREATE TRIGGER freeze_review_evidence_UPDATE BEFORE UPDATE ON review_evidence
 CREATE TRIGGER freeze_review_evidence_DELETE BEFORE DELETE ON review_evidence
         WHEN EXISTS(SELECT 1 FROM review WHERE id IN (OLD.review_id) AND review_status_code='COMPLETED')
         BEGIN SELECT RAISE(ABORT,'review closed'); END;
-CREATE TRIGGER freeze_relation_UPDATE BEFORE UPDATE ON relation
-        BEGIN SELECT RAISE(ABORT,'preserve relation'); END;
-CREATE TRIGGER freeze_relation_DELETE BEFORE DELETE ON relation
-        BEGIN SELECT RAISE(ABORT,'preserve relation'); END;
 CREATE TRIGGER freeze_utterance_UPDATE BEFORE UPDATE ON utterance
         BEGIN SELECT RAISE(ABORT,'preserve utterance'); END;
 CREATE TRIGGER freeze_utterance_DELETE BEFORE DELETE ON utterance

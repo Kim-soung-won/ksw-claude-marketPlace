@@ -173,13 +173,15 @@ func lookup(db *sql.Tx, id, at, project string, central bool) (object, []byte, e
 		}
 		replacement = object{"id": last, "decision": statement}
 	}
-	related, err := relationList(db, selected+`SELECT e.kind,e.target_adr_id,e.relation_reason,a.topic_id,s.decision_statement
- FROM relation e LEFT JOIN adr a ON a.id=e.target_adr_id LEFT JOIN selected s ON s.adr_id=e.target_adr_id
+	related, err := relationList(db, selected+`SELECT e.kind,e.target_adr_id,e.relation_reason,a.topic_id,s.decision_statement,e.details,origin.decision_statement
+ FROM relation e
+ LEFT JOIN revision origin ON e.kind='extractedFrom' AND origin.adr_id=e.target_adr_id AND origin.id=(e.details->>'$.originRevisionId')
+ LEFT JOIN adr a ON a.id=e.target_adr_id LEFT JOIN selected s ON s.adr_id=e.target_adr_id
  WHERE e.source_revision_id=:rid ORDER BY 1,2`, at, sql.Named("rid", rid))
 	if err != nil {
 		return nil, nil, err
 	}
-	referencedBy, err := relationList(db, selected+`SELECT e.kind,a.id,e.relation_reason,a.topic_id,s.decision_statement
+	referencedBy, err := relationList(db, selected+`SELECT e.kind,a.id,e.relation_reason,a.topic_id,s.decision_statement,e.details,NULL
  FROM relation e JOIN selected s ON s.id=e.source_revision_id JOIN adr a ON a.id=s.adr_id
  WHERE e.target_adr_id=:id AND (a.project_id=:project OR a.project_id IS NULL) ORDER BY 1,2`, at, sql.Named("id", id), sql.Named("project", project))
 	if err != nil {
@@ -212,14 +214,15 @@ func relationList(db *sql.Tx, query, at string, args ...any) ([]object, error) {
 		return nil, err
 	}
 	type row struct {
-		kind, id     string
-		reason       *string
-		topic, about sql.NullString
+		kind, id             string
+		reason               *string
+		topic, about, origin sql.NullString
+		details              string
 	}
 	var found []row
 	for rows.Next() {
 		var r row
-		if err = rows.Scan(&r.kind, &r.id, &r.reason, &r.topic, &r.about); err != nil {
+		if err = rows.Scan(&r.kind, &r.id, &r.reason, &r.topic, &r.about, &r.details, &r.origin); err != nil {
 			rows.Close()
 			return nil, err
 		}
@@ -232,6 +235,15 @@ func relationList(db *sql.Tx, query, at string, args ...any) ([]object, error) {
 	list := []object{}
 	for _, r := range found {
 		item := object{"kind": r.kind, "id": r.id, "reason": r.reason}
+		if r.kind == "extractedFrom" {
+			item["details"] = json.RawMessage(r.details)
+			if r.origin.Valid {
+				// 분리 근거에 현재 판본의 결정이나 효력을 섞지 않는다.
+				item["originDecision"] = r.origin.String
+				list = append(list, item)
+				continue
+			}
+		}
 		if r.about.Valid {
 			item["decision"] = r.about.String
 		}

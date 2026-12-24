@@ -22,3 +22,7 @@ HAR은 하네스 자체의 결정을 구분한 ADR이다. `har`는 실행 명령
 메인 Agent와 조사 담당자는 같은 절차를 사용한다. 원문, 관련 결정, 코드와 변경 이력을 조사 목적에 맞게 선택한다. 확인한 사실, 근거 경로와 시점, 추론과 미확인 사항을 구분해 자연어로 보고한다. 기록이 없는 결정을 새로 남기는 작업은 메인 Agent의 adr-management가 맡는다.
 
 조사 단계에서는 DB 초기화나 가져오기, 백업을 실행하지 않는다. 확인한 결정과 실제 구현·배포 상태를 구분한다.
+
+## 분리 이력 조회
+
+`extractedFrom`은 역사적 출처다. 새 ADR의 related에서 details.part, reason, details.originRevisionId와 originDecision(원본 판본 전체의 결정문)을 구분한다. 원문은 `har "$ID" --revision "$ORIGIN" --raw`로 확인한다. 원본의 referencedBy에서 분리된 ADR을 찾는다. 이 관계만으로 현재 의존, 대체, 폐기나 재검토를 추론하지 않는다. Markdown 임시 조회에는 과거 판본 ID가 없으므로 출처 검증은 원본 이력이 있는 DB에서 한다.

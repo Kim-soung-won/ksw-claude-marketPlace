@@ -24,7 +24,7 @@ Claude Code는 활성 플러그인의 bin을 Bash 도구 PATH에 추가한다. �
 동봉한 bin/har는 macOS Apple Silicon용이다. Git 변경 분석에는 Git이 필요하다. 다른 환경에서는 Markdown을 직접 확인한다. C4 검증기는 기존대로 Node.js로 실행한다.
 
 1. 대상 프로젝트에 `.architecture/project.yaml`을 두고 `projectId: inventory`처럼 고유하고 안정적인 ID를 정한다. 새 프로젝트에서는 `har id`로 생성할 수 있다. 같은 프로젝트를 다른 경로에서 열 때도 ID를 유지한다.
-2. 대상 프로젝트에서 플러그인의 bin/har를 실행한다. 최초 구축에는 `har init`을 사용한다. 기존 v2 DB는 `har backup 새파일경로` 후 `har init`으로 이관한다. 공통 사전 형식(user_version 3)은 22개 테이블이다. 프로젝트 전용 용어나 외부 코드 예외가 남아 있으면 변환을 보류한다. 병합할 이전 백업은 복사본을 먼저 이관한다.
+2. 대상 프로젝트에서 플러그인의 bin/har를 실행한다. 최초 구축에는 `har init`을 사용한다. 기존 v2·v3 DB는 `har backup 새파일경로` 후 `har init`으로 이관한다. 분리 관계를 포함한 형식(user_version 4)은 22개 테이블이다. 프로젝트 전용 용어나 외부 코드 예외가 남아 있으면 변환을 보류한다. 병합할 이전 백업은 복사본을 먼저 이관한다.
 3. 기존 문서는 [이관 절차](skills/adr-management/references/import.md)에 따라 `har import --check --docs docs/adr`로 검사하고 채택된 문서만 가져온다. 새 결정은 [검토 및 채택 절차](skills/adr-management/references/record.md)를 따른다. 프로젝트에는 채택한 Markdown을 두고 비공개 검토 대화는 개인 SQLite에 보관한다.
 
 ```sh
@@ -46,6 +46,7 @@ HAR에서 설계한 기능은 아래 명령으로 기록한다. 테이블이 있
 
 | 기능 | 관련 HAR | 명령 | 남은 제약 |
 |---|---|---|---|
+| 결정 일부 분리 | 047, 080 | [extractedFrom 기록](skills/adr-management/references/record.md), history, --revision | 원본 판본이 있는 DB가 필요하다. 이력 복원은 ID를 보존하는 백업을 사용한다. |
 | 세부 범위(화면·모듈) 결정과 부분 대체 | 003, 037, 043, 082 | `review start --area`, scope 세부 키, `supersedes` details.scope | 세부 범위·부분 대체가 얽힌 Topic은 자동으로 적용 범위를 계산하지 않고 needsReview로 알린다 |
 | 공통 원칙과 일반 공통 결정 | 003, 075, 076 | `policy: true`, `common list`, `reference follow` | 분류는 조회 순서와 적용 여부를 바꾸지 않는다 |
 | 공통 결정 채택(FOLLOW)과 파생 프로젝트 분기(PIN) | 052, 075 | `reference follow`, `reference fork`, `reference list` | 채택·분기 기록은 지울 수 없다. 중단은 retires ADR로 남긴다 |

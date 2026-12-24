@@ -89,3 +89,20 @@ har review adopt --id "$RID" --file "$FILE" --reason "$REASON" --expect "$CURREN
 ```
 
 결과의 resultRevisionId로 저장된 원문을 조회한다. 관계나 판본 검증에 실패하면 SQLite 변경은 함께 취소되며 Git 파일은 그대로 남는다. 충돌 시 최신 ID만 바꿔 재실행하지 않는다.
+
+## 기존 ADR의 일부 분리
+
+기존 결정을 독립적으로 채택·기각·유예할 수 있는 새 질문으로 분리할 때만 사용한다. 새 ADR의 frontmatter에 아래 관계를 넣는다.
+
+```yaml
+extractedFrom:
+  - adrId: ADR-001
+    reason: 만료 정책의 성능과 데이터 지연을 독립적으로 검토한다.
+    details:
+      originRevisionId: "<원본 ADR에서 확인한 판본 ID>"
+      part: "상품 목록 캐시 TTL"
+```
+
+- `har history ADR-001`에서 분리 전 판본을 고르고 `har ADR-001 --revision "$ORIGIN" --raw`로 해당 항목을 확인한다. 예시 ID는 실제 값으로 바꾼다. 원본이 중앙 DB에 없으면 판본 ID를 추정하지 않는다.
+- 새 Topic의 ADR 본문에는 초기 결정과 관련 근거만 요약하고 이후 선택과 구분한다. 원본은 남은 결정과 새 관리 위치를 명시해 별도 개정한다. 두 저장 결과를 확인하고 일부만 처리됐다면 미완료 대상을 알린다.
+- 원본별로 한 항목을 쓴다. 같은 판본에서 여러 내용을 분리하면 part에 함께 적는다. 새 ADR을 개정할 때도 최초 출처를 유지한다. 출처만으로 dependsOn, supersedes, 역방향 관계를 추가하지 않는다. 효력과 재검토 후보는 바뀌지 않는다.
