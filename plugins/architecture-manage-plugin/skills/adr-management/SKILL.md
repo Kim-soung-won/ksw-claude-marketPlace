@@ -1,6 +1,6 @@
 ---
 name: adr-management
-description: 설계 대안을 비교하거나 구현 중 API 계약·조회 방식·책임 경계를 바꾸거나 기술을 철회할 때 사용한다. “새 상품이 추가되면 다음 페이지에 중복이 생겨”, “캐시를 Redis로 바꿀까?”, “기존 설계로 롤백하자” 같은 요청에서 설계 판단을 포착한다. 기록이 없는 결정을 사후에 복원해 새 ADR로 남기거나 Review 재개·채택, Git 변경 검토와 ADR 동기화에도 사용한다. “배송 상태 컬럼을 추가해줘”, “조회 함수 이름을 정해줘”처럼 도메인 명칭과 동사를 선택하거나 점검할 때도 사용한다.
+description: 기능 구현 중 새 함수, 응답 필드, DTO, DB 컬럼을 추가하거나 이름을 정할 때 첫 수정 전에 이 스킬을 사용한다. “팀별 활동 통계를 보여줘”, “배송 상태 컬럼을 추가해줘”, “조회 함수 이름을 정해줘”처럼 기능만 요청해도 새 이름이 필요하면 공통 용어 사전(har term find)과 동사 기준을 확인한다. 프로젝트 설정 없이도 조회할 수 있다. 설계 대안 비교, API 계약·조회 방식·책임 경계 변경, 기술 철회에도 사용한다. “캐시를 Redis로 바꿀까?”, “기존 설계로 롤백하자” 같은 논의에서 설계 판단을 포착하고, 기록이 없는 결정의 사후 복원과 ADR 작성, Review 재개·채택, Git 변경 검토와 ADR 동기화에 사용한다.
 allowed-tools: Bash(har --doctor), Bash(har status), Bash(har context), Bash(har context *), Bash(har history *), Bash(har review list), Bash(har review list *), Bash(har review show *), Bash(har sync scan), Bash(har sync scan *), Bash(har common list), Bash(har common list *), Bash(har reference list), Bash(har reference list *), Bash(har alternative history *), Bash(har term find *), Bash(har correction list), Bash(har correction list *)
 ---
 
