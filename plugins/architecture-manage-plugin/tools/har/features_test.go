@@ -77,6 +77,17 @@ func TestAlternatives(t *testing.T) {
 		t.Fatal("duplicate link")
 	}
 	other := command(t, "review", "start", "--topic", "topic-x", "--question", "피드 조회 방식", "--project", "feed")["id"].(string)
+	shown := command(t, "review", "show", "--id", review)["alternatives"].([]any)
+	if len(shown) != 2 {
+		t.Fatalf("연결한 대안 누락: %v", shown)
+	}
+	first := shown[0].(object)
+	if first["id"] != id || first["name"] != "Cursor" || first["design"] != "마지막 ID 기준 조회" || first["role"] != "subject" || first["context"] != "중복 발생" || first["retentionReason"] != "대량 목록 재검토" || first["common"] != true {
+		t.Fatalf("대안 내용: %v", first)
+	}
+	if v := command(t, "review", "show", "--id", other, "--project", "feed"); len(v["alternatives"].([]any)) != 0 {
+		t.Fatalf("다른 Review의 대안 노출: %v", v["alternatives"])
+	}
 	mustStdin(t, `{"reviewId":"`+other+`","id":"`+id+`","role":"subject","context":"피드","retentionReason":"피드 확장"}`, "alternative", "add", "--project", "feed")
 	hist := command(t, "alternative", "history", "--name", "cursor")
 	list := hist["alternatives"].([]any)

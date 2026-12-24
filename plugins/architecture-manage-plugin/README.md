@@ -52,7 +52,7 @@ HAR에서 설계한 기능은 아래 명령으로 기록한다. 테이블이 있
 | 세부 범위(화면·모듈) 결정과 부분 대체 | 003, 037, 043, 082 | `review start --area`, scope 세부 키, `supersedes` details.scope | 세부 범위·부분 대체가 얽힌 Topic은 자동으로 적용 범위를 계산하지 않고 needsReview로 알린다 |
 | 공통 원칙과 일반 공통 결정 | 003, 075, 076 | `policy: true`, `common list`, `reference follow` | 분류는 조회 순서와 적용 여부를 바꾸지 않는다 |
 | 공통 결정 채택(FOLLOW)과 파생 프로젝트 분기(PIN) | 052, 075 | `reference follow`, `reference fork`, `reference list` | 채택·분기 기록은 지울 수 없다. 중단은 retires ADR로 남긴다 |
-| 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history` | Agent가 설계와 맥락을 대조해 재검토 대안을 기록하고 근거와 예외 사유를 사후 안내한다 |
+| 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history`, `review show`의 alternatives | Agent가 설계와 맥락을 대조해 재검토 대안을 기록하고 근거와 예외 사유를 사후 안내한다 |
 | 판단 교정과 오귀속 ADR 삭제 | 017, 071, 074, 077 | `correction add`, `correction list`, `correction delete-adr` | 다른 기록이 참조하는 ADR은 삭제할 수 없다 |
 | 장애·실험 근거 | 004, 014, 029, 040 | `evidence add`, `review show`, ADR 조회의 evidence | 근거 수정·삭제는 지원하지 않는다 |
 | 용어 사전과 명명 점검 | 015, 016, 054~062, 073 | `term add`, `term domain`, `term code`, `term find` | 프로젝트 설정 없이 동작하고 프로젝트를 등록하지 않는다. 코드의 이름을 자동으로 훑어 점검하지는 않는다 |

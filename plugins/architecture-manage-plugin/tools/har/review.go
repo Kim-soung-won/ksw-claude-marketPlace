@@ -216,6 +216,12 @@ func (r reviewRequest) execute(tx *sql.Tx) (object, error) {
 			return nil, err
 		}
 		result["evidence"] = json.RawMessage(records)
+		var alternatives string
+		err = tx.QueryRow(`SELECT json_group_array(json_object('id',a.id,'name',a.name,'design',a.design_description,'common',json(iif(a.project_id IS NULL,'true','false')),'role',ra.role,'context',ra.context,'retentionReason',ra.retention_reason) ORDER BY ra.rowid) FROM review_alternative ra JOIN alternative a ON a.id=ra.alternative_id WHERE ra.review_id=?`, r.id).Scan(&alternatives)
+		if err != nil {
+			return nil, err
+		}
+		result["alternatives"] = json.RawMessage(alternatives)
 		cur, e := r.current(tx)
 		if errors.Is(e, ambiguous) || scope != r.scope() {
 			result["needsReview"] = true

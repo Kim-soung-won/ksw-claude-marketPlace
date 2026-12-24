@@ -1,5 +1,10 @@
 # Changelog — architecture-manage-plugin
 
+## [0.9.3] - 2026-12-24
+
+### 수정
+- `har review show`와 `har review resume`이 Review에 연결된 대안을 alternatives로 반환한다. 같은 대안을 다른 이름으로 다시 저장하지 않도록 등록 전 확인 절차에 반영했다.
+
 ## [0.9.2] - 2026-12-24
 
 ### 변경
