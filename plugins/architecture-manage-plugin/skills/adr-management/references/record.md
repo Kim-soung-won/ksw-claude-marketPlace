@@ -1,6 +1,8 @@
 # Review 기록 절차
 
-실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB를 백업하고 공통 사전으로 이관할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 등록 여부는 `har context`나 `har sync scan`의 projectRegistered로 확인한다. false인 프로젝트에 처음 쓰기 전에는 projectId를 보여 주고 개발자의 확인을 받는다. 첫 쓰기가 프로젝트를 등록하면 결과의 warnings에 표시된다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
+[프로젝트별 등록 판단](../SKILL.md#프로젝트별-등록-판단)을 먼저 적용한다. 설정 생성과 최초 쓰기는 해당 프로젝트 등록을 명시적으로 승인한 뒤 진행한다. 이미 받은 승인을 다시 요구하지 않는다.
+
+실행 파일은 플러그인 내부에서 찾고 작업 디렉터리는 대상 프로젝트로 유지한다. 별도 DB가 필요하면 모든 명령에 같은 HAR_DB 환경 변수를 사용한다. 최초 구축이나 기존 v2 DB를 백업하고 공통 사전으로 이관할 때 `har init`을 실행한다. 신규 프로젝트의 .architecture/project.yaml에는 고유 projectId를 두고, 필요하면 `timeZone`(IANA 이름)과 실제 개발 시작일 `startedOn`(YYYY-MM-DD)을 둔다. 처음 기록할 때 DB에 고정되며 이후 값이 달라지면 warnings로 알린다. 등록 여부는 `har context`나 `har sync scan`의 projectRegistered로 확인한다. false이면 해당 프로젝트의 등록 승인이 있는지 확인한다. 첫 쓰기가 프로젝트를 등록하면 결과의 warnings에 표시된다. 작업 위치와 Git 원격도 함께 남겨, 다른 프로젝트가 같은 경로·원격을 쓰면 경고한다. 경고가 나오면 임의로 귀속하지 말고 개발자에게 확인한다. 기존 Markdown이 있다면 [이관 절차](import.md)에 따라 `har import --check --docs docs/adr`부터 실행한다. 기존 ADR이 누락된 상태에서 최초 결정으로 기록하지 않는다.
 
 HAR은 하네스 자체의 결정을 담은 ADR이다. `har`는 CLI 명령이다. 기존 순번 ID(ADR-001, HAR-001 등)는 유지하고 신규 ADR은 `har id`의 22자 UUID를 그대로 쓴다. 문서 파일명은 `<ID>.md`로 둔다. 중앙 저장소 전체에서 같은 ID를 다른 문서에 사용하지 않는다.
 
@@ -13,7 +15,9 @@ har review list --all --topic graph-renderer
 har review start --topic graph-renderer --question '대규모 그래프에도 SVG를 유지할까?'
 ```
 
-화면·모듈 등 세부 범위의 질문이면 `--area screen=admin`처럼 키와 값을 지정한다. 여러 개를 반복할 수 있고 projectId와 common은 쓸 수 없다. 세부 범위 Review는 프로젝트 전체 결정과 별개로 열리며 needsReview가 함께 표시될 수 있다. 응답 id를 RID에 넣는다. 같은 질문과 범위의 미결·유예 건은 기존 ID를 반환한다. 유예 건이면 먼저 아래 비교와 재개 절차를 따른다. 기록이 필요한 발화를 표준 입력으로 전달한다. sourceKey는 해당 발화의 고유 출처 키다. 세션 내 메시지 ID가 없으면 세션별 고유 접두사와 순번을 한 번 정해 재시도에도 유지한다. 같은 키와 원문은 중복 저장되지 않는다. 다른 원문이 들어오면 묶음 전체가 취소된다. 민감한 입력을 명령행이나 셸 기록에 노출하지 않는다.
+화면·모듈 등 세부 범위의 질문이면 `--area screen=admin`처럼 키와 값을 지정한다. 여러 개를 반복할 수 있고 projectId와 common은 쓸 수 없다. 세부 범위 Review는 프로젝트 전체 결정과 별개로 열리며 needsReview가 함께 표시될 수 있다. 응답 id를 RID에 넣는다. 같은 질문과 범위의 미결·유예 건은 기존 ID를 반환한다. 유예 건이면 먼저 아래 비교와 재개 절차를 따른다. 기록이 필요한 발화를 표준 입력으로 전달한다. 처음 append하기 전에 현재 세션의 최초 관련 질문까지 확인한다. 중간에 다른 업무가 섞이면 건너뛰고 관련 발화만 대화 순서대로 넣는다. 이후에는 새 발화만 추가한다.
+
+CLI 입력의 sourceKey는 발화마다 필요한 중복 방지 키다. 원본 위치와 무관한 고유값을 한 번 생성해 재시도에도 유지한다. 원본 세션 ID·파일 경로·발화 순번을 기록하거나 키에 넣지 않는다. seq는 Review 내부 순서다. 같은 키와 원문은 중복 저장되지 않는다. 다른 원문이 들어오면 묶음 전체가 취소된다. 민감한 입력을 명령행이나 셸 기록에 노출하지 않는다.
 
 ```sh
 har review append --id "$RID" <<'JSON'

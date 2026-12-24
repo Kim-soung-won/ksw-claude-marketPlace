@@ -6,6 +6,8 @@ allowed-tools: Bash(har --doctor), Bash(har status), Bash(har context), Bash(har
 
 # ADR과 HAR 조사
 
+현재 세션에서 개발자가 해당 프로젝트의 ADR 등록을 거절했다면 자동 조사와 ADR 기반 설계 개입을 생략한다. 공통 용어와 네이밍 지원만 유지하고 등록을 다시 권하지 않는다.
+
 HAR은 하네스 자체의 결정을 구분한 ADR이다. `har`는 실행 명령이다. 기존 순번(ADR-001, HAR-001 등)과 신규 22자 UUID 모두 저장된 ID 그대로 조회한다.
 
 프로젝트 루트에서 실행한다. Claude Code에서는 플러그인의 bin/har가 PATH에 연결되므로 `har`를 직접 호출한다. Codex 등에서 경로가 없거나 동명 명령과 충돌하면 이 SKILL.md가 있는 디렉터리 기준 `../../bin/har`의 절대 경로를 인용해 사용한다. 동봉한 실행 파일은 macOS Apple Silicon용이다.

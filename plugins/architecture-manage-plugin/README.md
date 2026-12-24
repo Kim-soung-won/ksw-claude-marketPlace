@@ -23,7 +23,9 @@ Claude Code는 활성 플러그인의 bin을 Bash 도구 PATH에 추가한다. �
 
 동봉한 bin/har는 macOS Apple Silicon용이다. Git 변경 분석에는 Git이 필요하다. 다른 환경에서는 Markdown을 직접 확인한다. C4 검증기는 기존대로 Node.js로 실행한다.
 
-1. 대상 프로젝트에 `.architecture/project.yaml`을 두고 `projectId: inventory`처럼 고유하고 안정적인 ID를 정한다. 새 프로젝트에서는 `har id`로 생성할 수 있다. 같은 프로젝트를 다른 경로에서 열 때도 ID를 유지한다.
+ADR 관리는 프로젝트별로 명시적 승인을 받는다. 단순 개발이나 명명에 등록이 필요하지 않다. 설계 사건이 발생했거나 직접 관리를 요청했을 때만 등록을 제안한다. 거절은 저장하지 않으며 해당 세션의 해당 프로젝트에서는 공통 용어·네이밍 지원만 유지한다. [등록 판단](skills/adr-management/SKILL.md#프로젝트별-등록-판단)은 Agent 지침이다. CLI 쓰기 명령을 직접 실행하면 프로젝트가 등록될 수 있다.
+
+1. 승인한 대상 프로젝트에 `.architecture/project.yaml`을 두고 `projectId: inventory`처럼 고유하고 안정적인 ID를 정한다. 새 프로젝트에서는 `har id`로 생성할 수 있다. 같은 프로젝트를 다른 경로에서 열 때도 ID를 유지한다.
 2. 대상 프로젝트에서 플러그인의 bin/har를 실행한다. 최초 구축에는 `har init`을 사용한다. 기존 v2·v3 DB는 `har backup 새파일경로` 후 `har init`으로 이관한다. 분리 관계를 포함한 형식(user_version 4)은 22개 테이블이다. 프로젝트 전용 용어나 외부 코드 예외가 남아 있으면 변환을 보류한다. 병합할 이전 백업은 복사본을 먼저 이관한다.
 3. 기존 문서는 [이관 절차](skills/adr-management/references/import.md)에 따라 `har import --check --docs docs/adr`로 검사하고 채택된 문서만 가져온다. 새 결정은 [검토 및 채택 절차](skills/adr-management/references/record.md)를 따른다. 프로젝트에는 채택한 Markdown을 두고 비공개 검토 대화는 개인 SQLite에 보관한다.
 
