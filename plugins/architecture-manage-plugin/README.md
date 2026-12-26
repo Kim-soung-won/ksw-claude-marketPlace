@@ -9,7 +9,13 @@ Claude Code와 Codex에서 C4 모델과 아키텍처 설계 결정 기록을 다
 | 이 시점에 유효한 ADR과 선택 이유를 확인해 줘 | [adr-analysis](skills/adr-analysis/SKILL.md) |
 | 기본 브랜치의 설계 변경을 검토하고 후보를 남겨 줘 | [adr-management](skills/adr-management/SKILL.md) |
 
-C4 모델 해석은 c4-schema-reader 에이전트가 맡는다. ADR 검토 지점은 C4 동기화 완료를 의미하지 않는다.
+C4 모델 해석은 c4-schema-reader 에이전트가 맡는다.
+
+## C4와 ADR의 역할
+
+C4 모델은 지금 구현된 구조를, ADR은 그 구조를 정한 과정과 이력을 담는다. ADR에 등록된 프로젝트에서는 결정·미결 질문·용어의 원본이 ADR이고, 등록되지 않은 프로젝트에서는 모델 파일의 `designIntent`에 기록한다. C4 요소에 ADR ID를 적지 않고 필요할 때 ADR을 조회한다.
+
+모델은 작업 중에 고치고 병합 뒤에 한 번 더 확인한다. 어느 커밋까지 확인했는지는 모델 파일의 `verifiedCommit`에 남긴다. ADR 검토 지점은 C4 확인 완료를 의미하지 않는다. `verifiedCommit`은 아직 C4 Modelizer 앱의 타입에 없으며, 앱에서 스키마를 다시 생성하기 전에 타입을 먼저 추가해야 한다.
 
 ## 용어와 식별자
 

@@ -27,6 +27,8 @@
   import가 성공한다 (비어 있어도 `[]`로 포함).
 - `viewLevel`: `'system' | 'container' | 'component' | 'code'` 중 하나. 보통 `"system"`으로 시작.
 - 선택: `activeSystemId`, `activeContainerId`, `activeComponentId`.
+- `verifiedCommit`은 **선택** — 모델 전체를 코드와 대조한 기본 브랜치의 전체 커밋 ID(소문자 16진수 40자 또는 64자)다.
+  이 커밋 뒤의 코드 변경은 모델에 반영됐다고 보장하지 않는다. 필드가 없으면 코드와 대조하지 않은 모델이다.
 - `deployment`는 **선택** — 물리 레이어가 없으면 통째로 생략한다(논리만 있는 파일).
 
 ## 논리 노드 공통 필드 (BaseBlock)
@@ -151,7 +153,8 @@ DeploymentNode 필드:
 ## designIntent (설계 의도) 레이어 — 1급 자산
 
 아키텍처 사실과 별개로 **왜 그렇게 설계했는가**를 담는다. 앱의 Design Intent
-드로어에서 보이고 편집되며 model JSON에 함께 저장된다(없으면 필드 생략).
+드로어에서 보이고 편집되며 model JSON에 함께 저장된다(없으면 필드 생략). ADR에 등록된
+프로젝트에서는 `decisions`·`openQuestions`·`glossary`를 새로 쓰지 않는다(원본은 ADR).
 
 ```json
 "designIntent": {

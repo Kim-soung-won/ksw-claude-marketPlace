@@ -27,6 +27,7 @@
   존재해야 import가 성공한다. 비어 있어도 빈 배열로 유지한다 — 편집 중
   배열을 삭제하지 않는다.
 - `viewLevel`: `'system' | 'container' | 'component' | 'code'`.
+- `verifiedCommit`(선택): 모델 전체를 코드와 대조한 기본 브랜치의 전체 커밋 ID. 병합 뒤 확인을 마쳤을 때만 바꾼다.
 
 ## 노드 공통 필드와 계층 참조
 

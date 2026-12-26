@@ -373,6 +373,10 @@
           },
           "type": "array"
         },
+        "verifiedCommit": {
+          "description": "모델 전체를 코드와 대조한 기본 브랜치의 전체 커밋 ID",
+          "type": "string"
+        },
         "viewLevel": {
           "$ref": "#/definitions/ViewLevel"
         }

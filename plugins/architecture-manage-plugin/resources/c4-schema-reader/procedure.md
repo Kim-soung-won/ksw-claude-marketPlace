@@ -25,6 +25,10 @@
      component의 `systemId`/`containerId`, codeElement의
      `systemId`/`containerId`/`componentId`가 실제 존재하는 노드 `id`를
      가리키는지
+   - 최상위 `verifiedCommit`: 모델 전체를 코드와 대조한 기본 브랜치의 커밋이다. 값을 브리핑에
+     적고, 그 뒤에 바뀐 파일은 상위 에이전트가 코드로 확인해야 한다고 알린다. 없으면 코드와
+     대조하지 않은 모델이라고 알린다. 구조를 정한 이유는 추측하지 않고, 프로젝트에 ADR이 있으면
+     거기서 확인하도록 알린다.
 3. **아키텍처 분석**: 노드의 `name`/`type`/`technology`/`description`과
    `connections`(방향, `label`, `technology`)를 근거로 구조를 해석한다.
    - 내부/외부 구분: `technology`가 users/client-device 등이거나 description상
@@ -59,7 +63,7 @@
 한국어 마크다운 브리핑만 반환한다. 해당 없는 섹션(예: 컴포넌트가 없음)은
 "없음"이라고 한 줄로 명시하고 넘어간다:
 
-1. **분석 대상**: 읽은 JSON 파일의 절대 경로, viewLevel, 노드 수
+1. **분석 대상**: 읽은 JSON 파일의 절대 경로, `verifiedCommit`(없으면 "코드 대조 기록 없음"), viewLevel, 노드 수
    (시스템/컨테이너/컴포넌트/코드 요소 개수)
 2. **경고** (있을 때만): schemaVersion 불일치, 배열 누락, 깨진 참조
    (`어떤 노드의 어떤 필드가 존재하지 않는 id를 가리키는지` 구체적으로)

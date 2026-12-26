@@ -87,6 +87,12 @@ export function validateModelFile(model) {
   if (!VIEW_LEVELS.includes(model.viewLevel)) {
     E(`viewLevel이 유효하지 않습니다: ${JSON.stringify(model.viewLevel)}`);
   }
+  if (
+    model.verifiedCommit !== undefined &&
+    !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(String(model.verifiedCommit))
+  ) {
+    E(`verifiedCommit은 전체 커밋 ID여야 합니다 (현재: ${JSON.stringify(model.verifiedCommit)})`);
+  }
   for (const key of Object.values(ARRAY_KEYS)) {
     if (!Array.isArray(model[key])) E(`최상위 배열 '${key}'가 없습니다`);
   }

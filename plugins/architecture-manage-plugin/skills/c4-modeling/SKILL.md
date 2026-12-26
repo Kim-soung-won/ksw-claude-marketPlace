@@ -15,6 +15,16 @@ argument-hint: "[대상 JSON 경로 또는 이름] [읽을 자료 경로(선택)
 먼저 Read**해서 그대로 따른다(권위 소스는 플러그인에 번들된 `schema/`). 이
 파일에는 스펙을 중복 기술하지 않는다.
 
+## 0. C4와 ADR의 역할
+
+C4 모델은 **지금 구현된 구조**를 담고, ADR은 그 구조를 정한 과정과 이력을 담는다.
+
+- **구현된 구조만 넣는다.** 코드 저장소가 있으면 코드와 배포 설정에서 확인한 노드·연결만 추가한다. 채택했지만 아직 구현하지 않은 구조는 넣지 않고 그 사실을 알린다. 코드가 아직 없는 기획 단계에서는 대화로 그릴 수 있다. 이때 `verifiedCommit`을 넣지 않고 구현 전 구조임을 알린다.
+- **결정의 원본을 확인한다.** 프로젝트에 `.architecture/project.yaml`이 있으면 `har context`의 projectRegistered를 확인한다. `har`를 실행할 수 없으면 `docs/adr`에 채택된 문서가 있는지로 판단한다. 실행 경로는 [adr-analysis](../adr-analysis/SKILL.md)를 따른다.
+  - **등록된 프로젝트**: 결정·버린 대안·미결 설계 질문·용어는 [adr-management](../adr-management/SKILL.md)로 기록하고 `designIntent`의 `decisions`·`openQuestions`·`glossary`에는 새로 쓰지 않는다. 이미 들어 있는 항목은 참고만 하고 [옮기는 절차](../adr-management/references/import.md#c4-designintent-옮기기)를 제안한다.
+  - **등록되지 않은 프로젝트**: 지금처럼 `designIntent`에 기록한다. 구조도를 그린다는 이유로 ADR 등록을 권하지 않는다.
+- **이유를 설명하거나 구조를 바꾸기 전에 ADR을 조회한다.** 등록된 프로젝트에서는 [adr-analysis](../adr-analysis/SKILL.md)로 관련 결정을 찾는다. C4 요소에 ADR ID를 적지 않는다. 찾지 못했으면 이유를 지어내지 않고 기록이 없다고 알린다.
+
 ## 1. 초기화 (첫 턴에만)
 
 1. **대상 파일 결정** (`$target`): 기존 경로면 그 파일, 이름이면
@@ -71,7 +81,8 @@ C4 레벨 순서(system→container→component→code)를 기본으로 하되, 
 사용자 답변마다:
 1. 답변을 스펙에 맞는 노드/connection/deployment 노드로 변환해 **즉시 대상 파일에
    저장**한다. 턴을 넘겨 모으지 않는다.
-1-b. **설계 의도(`designIntent`)를 함께 기록한다 — 로그가 아니라 자산이다.**
+1-b. **설계 의도를 함께 기록한다 — 로그가 아니라 자산이다.** 아래 `decisions`·`glossary`·
+   `openQuestions`는 ADR에 등록되지 않은 프로젝트에서만 쓴다. 등록된 프로젝트는 0절을 따른다.
    - 무언가를 "이렇게 하기로" 정할 때마다 `decisions`에 `{topic, choice, why,
      rejected?, relatedIds?}`로 남긴다. **`why`(이유)는 필수** — 이유 없이 정한
      것은 아직 결정이 아니다. 대안을 저울질했다면 기각한 쪽을 `rejected`에 남긴다.
@@ -114,6 +125,9 @@ C4 레벨 순서(system→container→component→code)를 기본으로 하되, 
 ```bash
 node "<플러그인 루트>/schema/validate.mjs" <대상파일.json>
 ```
+
+검증 전에 `verifiedCommit`을 정한다. 기본 브랜치의 커밋을 기준으로 모델 전체를 코드와 대조했을 때만
+그 전체 커밋 ID를 적는다. 일부만 확인했거나 커밋하지 않은 코드, 기능 브랜치를 읽었으면 적지 않는다.
 
 id 고유성·계층 참조·connection 동일 레벨·connections 배열·deployment 3계층 부모
 규칙·containerInstance container 참조까지 강제한다. **exit 0(PASS)**가 나올 때까지
