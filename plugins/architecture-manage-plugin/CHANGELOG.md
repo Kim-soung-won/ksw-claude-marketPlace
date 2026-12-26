@@ -1,5 +1,10 @@
 # Changelog — architecture-manage-plugin
 
+## [0.9.4] - 2026-12-26
+
+### 변경
+- `adr-analysis`에서 조사하던 중 전제나 제약이 바뀐 설계 상담으로 이어지면 `adr-management`로 전환해 Review에 기록하도록 안내한다. Codex가 서버 증설 상담에서 조회 스킬만 읽고 기록을 남기지 않던 문제를 보완한다.
+
 ## [0.9.3] - 2026-12-24
 
 ### 수정
