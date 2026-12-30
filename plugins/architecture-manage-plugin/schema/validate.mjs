@@ -5,8 +5,8 @@
 // deployment 3계층 부모 규칙, containerInstance → 논리 container 참조 무결성.
 // 이걸 통과하면 앱에 import 했을 때 깨지지 않음을 보장한다.
 //
-// 사용:  node .claude/schema/validate.mjs <model.json>
-//        node .claude/schema/validate.mjs <model.json> --json   (기계용 출력)
+// 사용:  node <플러그인 루트>/schema/validate.mjs <model.json>
+//        node <플러그인 루트>/schema/validate.mjs <model.json> --json   (기계용 출력)
 //
 // enum 값은 c4-model.schema.json과 같은 TS 타입에서 나온 것이며 동기 상태여야 한다.
 
@@ -87,6 +87,12 @@ export function validateModelFile(model) {
   if (!VIEW_LEVELS.includes(model.viewLevel)) {
     E(`viewLevel이 유효하지 않습니다: ${JSON.stringify(model.viewLevel)}`);
   }
+  if (
+    model.verifiedCommit !== undefined &&
+    !/^([0-9a-f]{40}|[0-9a-f]{64})$/.test(String(model.verifiedCommit))
+  ) {
+    E(`verifiedCommit은 전체 커밋 ID여야 합니다 (현재: ${JSON.stringify(model.verifiedCommit)})`);
+  }
   for (const key of Object.values(ARRAY_KEYS)) {
     if (!Array.isArray(model[key])) E(`최상위 배열 '${key}'가 없습니다`);
   }
@@ -109,6 +115,25 @@ export function validateModelFile(model) {
       if (!b.position || typeof b.position.x !== "number" || typeof b.position.y !== "number")
         E(`${b.id}: position 누락/형식 오류`);
       if (!Array.isArray(b.connections)) E(`${b.id}: connections 배열 누락 (없으면 [])`);
+      if (b.group !== undefined && (typeof b.group !== "string" || !b.group.trim()))
+        E(`${b.id}: group은 비어 있지 않은 문자열이어야 합니다`);
+      if (b.adrs !== undefined) {
+        if (!Array.isArray(b.adrs)) E(`${b.id}: adrs는 배열이어야 합니다`);
+        else {
+          const seenAdrs = new Set();
+          b.adrs.forEach((ref, j) => {
+            const at = `${b.id}: adrs[${j}]`;
+            if (!ref || typeof ref !== "object") return E(`${at}가 객체가 아닙니다`);
+            if (typeof ref.id !== "string" || !ref.id.trim()) E(`${at}: id 누락`);
+            if (typeof ref.reason !== "string" || !ref.reason.trim()) E(`${at}: reason(이유) 누락`);
+            if (ref.source !== undefined && (typeof ref.source !== "string" || !ref.source.trim()))
+              E(`${at}: source는 원래 프로젝트의 ID여야 합니다`);
+            const key = JSON.stringify([ref.source, ref.id]);
+            if (seenAdrs.has(key)) E(`${at}: ${ref.id} 중복`);
+            seenAdrs.add(key);
+          });
+        }
+      }
       if (typeof b.id === "string" && b.id) {
         if (byId.has(b.id)) E(`id 중복: ${b.id}`);
         byId.set(b.id, b);
@@ -317,7 +342,7 @@ function runCli() {
   const asJson = args.includes("--json");
   const path = args.find((a) => !a.startsWith("--"));
   if (!path) {
-    console.error("사용법: node .claude/schema/validate.mjs <model.json> [--json]");
+    console.error("사용법: node <플러그인 루트>/schema/validate.mjs <model.json> [--json]");
     process.exit(2);
   }
 

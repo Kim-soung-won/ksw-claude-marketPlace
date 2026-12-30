@@ -46,7 +46,7 @@
 ### 선행 게이트
 
 이 테스트를 쓰기 전에 `a2a-server_scenario.md`가 현재 코드와 어긋나지 않았는지
-`domain-skill-reviewer`로 신뢰도를 확인했다. 스킬이 낡았다면 이 테스트 전체가
+domain-knowledge 스킬의 코드 대조 점검으로 신뢰도를 확인했다. 스킬이 낡았다면 이 테스트 전체가
 낡은 스펙을 박제했을 것이다.
 
 ---
@@ -96,7 +96,7 @@ change-detector가 되지 않는다.
 |---|---|---|
 | 대응 도메인 스킬 | 있음 (`a2a-server_*`) | 없음 |
 | 단언 출처 | scenario given/when/then·상태 전이·핵심 제약 | 시그니처·JSDoc·반환 불변식 |
-| 선행 게이트 | `domain-skill-reviewer`로 스킬 신뢰도 확인 | 불필요 |
+| 선행 게이트 | domain-knowledge 스킬의 코드 대조 점검으로 스킬 신뢰도 확인 | 불필요 |
 | 문자열 단언 | 상태 값 비교 중심 | `toContain`/`includes`로 최소화 |
 | change-detector 회피 | 구현 아닌 명세에서 유도 | 구현 분기 아닌 불변식에서 유도 |
 | 환경 | node | node |

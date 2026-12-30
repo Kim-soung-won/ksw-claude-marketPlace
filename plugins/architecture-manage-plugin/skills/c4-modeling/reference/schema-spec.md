@@ -1,10 +1,10 @@
 # C4 Modelizer 스키마 스펙 (사람용 요약)
 
 > **권위 소스**: 이 문서는 사람이 읽기 위한 요약이다. 실제 스키마의 **단일 진실
-> 소스는 앱 코드에서 생성된** `.claude/schema/c4-model.schema.json`(JSON Schema)이며,
+> 소스는 앱 코드에서 생성되어 플러그인에 번들된** `schema/c4-model.schema.json`(JSON Schema)이며,
 > 원본 타입은 `src/types/c4ModelFile.ts`다. 필드·enum이 아래와 어긋나면 **생성된
 > 스키마가 우선**한다 (`npm run gen:schema`로 갱신). 최종 검증은 항상
-> `.claude/schema/validate.mjs`로 한다.
+> 플러그인의 `schema/validate.mjs`로 한다(이 문서 기준 `../../../schema/`).
 
 이 스키마는 **논리 4레벨(system/container/component/code) + 물리 deployment 레이어**를 담는다.
 
@@ -27,6 +27,8 @@
   import가 성공한다 (비어 있어도 `[]`로 포함).
 - `viewLevel`: `'system' | 'container' | 'component' | 'code'` 중 하나. 보통 `"system"`으로 시작.
 - 선택: `activeSystemId`, `activeContainerId`, `activeComponentId`.
+- `verifiedCommit`은 **선택** — 모델 전체를 코드와 대조한 기본 브랜치의 전체 커밋 ID(소문자 16진수 40자 또는 64자)다.
+  이 커밋 뒤의 코드 변경은 모델에 반영됐다고 보장하지 않는다. 필드가 없으면 코드와 대조하지 않은 모델이다.
 - `deployment`는 **선택** — 물리 레이어가 없으면 통째로 생략한다(논리만 있는 파일).
 
 ## 논리 노드 공통 필드 (BaseBlock)
@@ -35,7 +37,24 @@
 - `name`: string
 - `position`: `{ "x": number, "y": number }`
 - `type`: 노드 유형 문자열
-- 선택: `description`, `url`, `technology`, `healthCheck`
+- 선택: `description`, `url`, `technology`, `healthCheck`, `group`, `adrs`
+
+### group 필드 (선택 — 묶어 보기용)
+
+같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름이다. 같은 부모에서 이름이 같은 노드가 한 묶음이다.
+
+```json
+"group": "주문 처리"
+```
+
+- 형제 노드가 많아(대략 8개 이상) 한 화면에서 흐름을 읽기 어려울 때 쓴다. 적으면 생략한다.
+- 기술 종류보다 맡은 기능으로 묶고, 비개발자도 이해할 이름을 쓴다. 한 부모 안에서 묶기 시작했으면 형제 노드에 모두 적는다.
+- 묶음은 보기 위한 구분이다. 별도 노드나 연결을 만들지 않는다.
+
+### adrs 필드 (선택 — ADR에 등록된 프로젝트용)
+
+이 노드를 바꿀 때 다시 봐야 하는 ADR의 `id`와 `reason`이다. 다른 프로젝트에서 이어받은 ADR에만 `source`를 적는다.
+무엇을 언제 적을지는 [참조 기준](../../../resources/adr-links.md)을 따른다.
 
 ### 노드 유형별 필수 필드
 
@@ -47,6 +66,13 @@
 | 코드     | `"code"`      | `systemId` + `containerId` + `componentId` 필수 | `codeType`('class'\|'function'\|'interface'\|'variable'\|'other'), 선택 `code`, `connections[]` |
 
 `connections`는 모든 노드에 배열로 반드시 포함(연결 없으면 `[]`).
+
+**데이터 저장소는 컨테이너가 가장 아래 단계다.** DB·캐시·파일 저장소는 컨테이너 하나로 두고 그 안에
+컴포넌트를 만들지 않는다. 컴포넌트는 코드로 만든 기능 단위이며 테이블·컬렉션·버킷은 데이터이기 때문이다.
+
+- 구조를 이해하는 데 필요한 주요 테이블은 저장소의 `description`에 이름과 역할만 적는다. 전체 테이블 구조는 ERD 같은 별도 문서에서 다룬다.
+- 테이블에 관한 ADR은 저장소의 `adrs`에 적는다.
+- 연결은 같은 레벨끼리만 가능하므로, 저장소를 쓰는 관계는 컨테이너끼리의 연결로 표현하고 컴포넌트가 저장소에 하는 일은 그 컴포넌트의 `description`에 적는다.
 
 **ConnectionData** (소스 노드 `connections` 안): `targetId`(필수), 선택 `label`,
 `technology`, `description`, `sourceHandle`, `targetHandle`, `labelPosition`, `bidirectional`.
@@ -151,7 +177,8 @@ DeploymentNode 필드:
 ## designIntent (설계 의도) 레이어 — 1급 자산
 
 아키텍처 사실과 별개로 **왜 그렇게 설계했는가**를 담는다. 앱의 Design Intent
-드로어에서 보이고 편집되며 model JSON에 함께 저장된다(없으면 필드 생략).
+드로어에서 보이고 편집되며 model JSON에 함께 저장된다(없으면 필드 생략). ADR에 등록된
+프로젝트에서는 `decisions`·`openQuestions`·`glossary`를 새로 쓰지 않는다(원본은 ADR).
 
 ```json
 "designIntent": {
@@ -177,7 +204,7 @@ DeploymentNode 필드:
 저장 후 반드시 기계 검증:
 
 ```bash
-node .claude/schema/validate.mjs <파일.json>
+node "<플러그인 루트>/schema/validate.mjs" <파일.json>
 ```
 
 id 고유성·계층 참조·connection 동일 레벨·deployment 3계층 부모 규칙·containerInstance

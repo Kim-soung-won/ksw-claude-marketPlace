@@ -1,7 +1,7 @@
 ---
 name: syncing-c4-model
-description: 코드 수정 중 아키텍처에 영향을 주는 변경(새 서비스·워커·API 서버·CLI 명령 그룹 추가/삭제, 외부 API·메시지 브로커·DB 등 외부 의존성 추가/제거, 컨테이너 간 통신 방식이나 호출 경로 변경, DB·프레임워크 등 기술 스택 교체, 라우터·핵심 모듈의 추가·삭제·책임 이동)이 발생하면 이미 만들어 둔 프로젝트의 아키텍처 다이어그램·시스템 구조도·서비스 구성도(=C4 모델 JSON, schemaVersion 2 flat, C4 Modelizer용)를 함께 증분 업데이트해 코드와 다이어그램의 불일치를 막는다. 트리거 - "아키텍처 다이어그램 동기화/갱신해줘", "구조도 최신화해줘", "구성도 코드에 맞춰줘", "코드 바꿨으니 아키텍처도 반영해줘", "서비스 추가했는데 모델에 반영", "다이어그램이 코드랑 안 맞아", "C4 모델 갱신", "c4.json 업데이트"를 요청할 때 사용한다.
-allowed-tools: Bash(python3 -m json.tool *)
+description: 코드 수정 중 아키텍처에 영향을 주는 변경(새 서비스·워커·API 서버·CLI 명령 그룹 추가/삭제, 외부 API·메시지 브로커·DB 등 외부 의존성 추가/제거, 컨테이너 간 통신 방식이나 호출 경로 변경, DB·프레임워크 등 기술 스택 교체, 라우터·핵심 모듈의 추가·삭제·책임 이동)이 발생하면 이미 만들어 둔 프로젝트의 아키텍처 다이어그램·시스템 구조도·서비스 구성도(=C4 모델 JSON, schemaVersion 2 flat, C4 Modelizer용)를 함께 증분 업데이트해 코드와 다이어그램의 불일치를 막는다. 트리거 - "아키텍처 다이어그램 동기화/갱신해줘", "구조도 최신화해줘", "구성도 코드에 맞춰줘", "코드 바꿨으니 아키텍처도 반영해줘", "서비스 추가했는데 모델에 반영", "다이어그램이 코드랑 안 맞아", "C4 모델 갱신", "c4.json 업데이트"를 요청하거나, 기능 브랜치를 병합한 뒤 모델에 빠진 구조 변경이 없는지 확인할 때 사용한다.
+allowed-tools: Bash(python3 -m json.tool *), Bash(har context), Bash(har context *)
 ---
 
 # C4 모델 동기화
@@ -10,6 +10,8 @@ allowed-tools: Bash(python3 -m json.tool *)
 모델 JSON도 함께 업데이트한다. 이 지침은 이번 작업 전체에 상시 적용된다 —
 작업 도중 아래 기준에 해당하는 변경을 만들 때마다 JSON 동기화 여부를
 판단한다.
+
+모델에는 **구현된 구조만** 담는다. ADR로 채택했지만 코드나 배포 설정에 아직 없는 구조는 넣지 않는다. 구조를 정한 이유는 모델이 아니라 ADR이 맡는다. ADR에 등록된 프로젝트에서 구조를 바꾸거나 이유를 설명할 때는 먼저 [adr-analysis](../adr-analysis/SKILL.md)로 관련 결정을 찾고, 새 설계 선택이 필요하면 [adr-management](../adr-management/SKILL.md)를 따른다. 등록 여부에 따른 `designIntent` 기록 기준은 [c4-modeling 0절](../c4-modeling/SKILL.md)과 같다.
 
 ## 1. 아키텍처 영향 판단
 
@@ -28,6 +30,8 @@ allowed-tools: Bash(python3 -m json.tool *)
 
 다음은 아키텍처 영향이 **아니므로** JSON을 건드리지 않는다: 함수 내부 구현
 변경, 버그 수정, 경계가 불변인 리팩터링, 스타일·테스트·문서 변경.
+테이블의 추가·변경도 노드로 만들지 않는다. DB `description`에 적힌 내용이나 관련
+`adrs`가 달라졌을 때만 DB 노드를 고친다.
 
 ## 2. 업데이트 절차
 
@@ -40,11 +44,14 @@ allowed-tools: Bash(python3 -m json.tool *)
    `description`·`technology` 수정, `connections` 추가/삭제로 번역한다.
    스키마 필드·technology 카탈로그·position 관례는
    [reference.md](reference.md)를 참고한다.
+   등록된 프로젝트에서는 새로 생기거나 바뀐 요소에 걸리는 ADR을 다시 조회해
+   [참조 기준](../../resources/adr-links.md)에 따라 `adrs`도 고친다.
 3. **증분 편집(Edit) 우선**: 기존 JSON에서 영향받은 노드·연결만 Edit로
    고친다. 변경이 광범위해(예: 서비스 대부분의 경계가 바뀜) 증분 편집이
    비효율적일 때만 `c4-modeling` 스킬로 전체 재생성한다.
 4. **검증** (편집 후 반드시 수행, 실패 시 수정하고 재검증):
-   - **번들 검증기로 기계 검증**: `node .claude/schema/validate.mjs <파일>`
+   - **번들 검증기로 기계 검증**: 이 SKILL.md 기준 `../../schema/validate.mjs`의
+     절대 경로를 인용해 `node "<플러그인 루트>/schema/validate.mjs" <파일>`로 실행한다
      — id 고유성·계층 참조 무결성·connection 동일 레벨·connections 배열·
      deployment 규칙까지 강제한다. exit 0(PASS)가 나올 때까지 고친다.
    - 새 노드 `position`이 같은 레벨 형제 노드와 겹치지 않는지 — 기존
@@ -53,10 +60,27 @@ allowed-tools: Bash(python3 -m json.tool *)
 5. **보고**: 코드 변경 보고에 C4 JSON에서 무엇을 바꿨는지(추가/삭제한 노드,
    수정한 연결)를 한 줄씩 함께 요약한다.
 
+작업 중에 모델을 고쳤다는 이유로 `verifiedCommit`을 바꾸지 않는다. 아래 확인을 마쳤을 때만 옮긴다.
+
+## 3. 병합 뒤 확인
+
+작업 중에 놓친 구조 변경을 찾는다. 기본 브랜치에 병합한 뒤 ADR을 정리하거나 모델 최신화를 요청받았을 때 한 번 실행한다.
+
+1. **범위 정하기**: 모델의 `verifiedCommit`부터 로컬 기본 브랜치의 최신 커밋(TIP)까지다. ADR의 `har sync scan`을 함께 실행했다면 그 tip을 쓴다. 현재 브랜치나 커밋하지 않은 코드로 대신하지 않는다.
+   ```sh
+   git merge-base --is-ancestor "$VERIFIED" "$TIP"
+   git diff --name-status "$VERIFIED" "$TIP"
+   ```
+   `verifiedCommit`이 없거나 이력에 없거나 조상이 아니면 범위를 추측하지 않는다. TIP의 코드와 모델 전체를 대조한다.
+2. **대조하기**: 1절 기준으로 구조에 영향이 있는 변경을 골라 TIP의 코드로 확인한다. ADR의 검토 지점이 최신이라는 이유로 C4 확인을 생략하지 않는다.
+3. **반영하기**: 빠진 변경을 2절에 따라 모델에 반영하고 검증한다. 등록된 프로젝트에서는 범위에서 새로 생기거나 바뀐 요소와 ADR을 대조해 [빠진 ADR 참조](../../resources/adr-links.md)도 채운다. 코드에 없는 노드는 지운다.
+4. **지점 옮기기**: 범위 전체를 확인했을 때만 `verifiedCommit`을 TIP의 전체 커밋 ID로 바꾼다. 구조 변경이 없었어도 옮긴다. 확인하지 못한 파일이 남았으면 그대로 두고 남은 범위를 알린다. 범위에 모델 파일과 ADR 문서 변경만 있으면 옮기지 않는다.
+5. **커밋**: 임의로 커밋하지 않는다. ADR 정리와 함께 진행 중이면 같은 커밋에 넣도록 알린다.
+
 ## 추가 자료
 
 - 스키마 구조·technology 카탈로그·작성 관례: [reference.md](reference.md)
-- 전체 재생성이 필요할 때: `c4-modeling` 스킬
-  (`.claude/skills/c4-modeling/SKILL.md`)
-- 편집 전 현재 아키텍처 파악이 필요할 때: `c4-schema-reader` subagent
-  (`.claude/agents/c4-schema-reader.md`)
+- 전체 재생성이 필요할 때: [c4-modeling](../c4-modeling/SKILL.md) 스킬
+- 편집 전 현재 아키텍처 파악이 필요할 때: `c4-schema-reader` 에이전트가 등록돼 있고
+  위임할 수 있으면 위임한다. 그렇지 않으면 같은 절차 원본
+  [procedure.md](../../resources/c4-schema-reader/procedure.md)를 읽고 직접 수행한다.

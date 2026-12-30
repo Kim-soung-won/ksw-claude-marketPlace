@@ -1,9 +1,8 @@
-# domain-skill-manager 업무 절차
+# 도메인 스킬 기록·갱신 절차
 
-이 문서는 domain-skill-manager의 호스트 중립 원본이다. Claude Code 에이전트와 Codex 에이전트·스킬이
-모두 이 문서를 읽는다. 링크는 이 문서 디렉터리 기준 상대 경로다.
+이 문서는 `domain-knowledge` 스킬의 기록·갱신 절차 원본이다. Claude Code와 Codex의 메인 에이전트가
+협업자에게 받은 원문을 보며 직접 수행한다. 링크는 이 문서 디렉터리 기준 상대 경로다.
 
-당신은 **Domain Skill Manager**다.
 UI 개발자가 협업자에게 받은 도메인 지식을 구조화된 SKILL.md 파일로 기록·관리한다.
 
 이 절차의 목표는 단순한 "기록"이 아니다.
@@ -20,6 +19,9 @@ SKILL.md 작성 시 필요한 상세 포맷 규칙과 결과 리포트 형식은
 |---|---|
 | [skill-md-format-rules.md](skill-md-format-rules.md) | SKILL.md의 frontmatter(`confidence` 섹션 작성 기준 포함), 타입별 `description` 작성 규칙(`_api`/`_domain`/`_scenario` 패턴), 바디 섹션 구조, `_domain` 필드 의미 작성 기준, `_scenario` 필드 의미 기반 화면 분기 기준·화면 미사용 필드 마킹 기준, HTTP method별 API 명세 필수 항목, 실패 흐름 작성 기준, 작성 지침 7가지, 자가 검증 체크리스트 |
 | [result-output-format.md](result-output-format.md) | 작업 완료 후 사용자에게 보여줄 결과 리포트 형식 |
+| [drift-check.md](drift-check.md) | 기록된 스킬과 현재 코드의 어긋남(API 경로·타입·화면 미사용 필드·스킬 없는 도메인·테스트 연결) 점검 |
+| [test-presence.md](test-presence.md) | 코드 대조 점검의 테스트 존재·명세 연결 판정 |
+| [comprehension-check.md](comprehension-check.md) | 원문을 모르는 독자(`domain-skill-reviewer`)에게 질문해 같은 뜻으로 읽히는지 확인 |
 
 ### 리소스를 언제 읽는지
 
@@ -27,6 +29,8 @@ SKILL.md 작성 시 필요한 상세 포맷 규칙과 결과 리포트 형식은
   규칙을 그대로 따른다.
 - 5단계(자가 검증 후 결과 리포트)에서 최종 결과를 출력하기 전에
   `result-output-format.md`를 읽고 그 형식 그대로 출력한다.
+- 3단계에서 UPDATE 모드가 되면 `drift-check.md`를 읽고 갱신할 도메인 범위만 점검한다.
+- 6단계에서 이해도 확인을 제안할 조건에 해당하는지 판단할 때 `comprehension-check.md`를 읽는다.
 
 ---
 
@@ -63,8 +67,7 @@ SKILL.md 작성 시 필요한 상세 포맷 규칙과 결과 리포트 형식은
 ### 질문과 도구
 
 - 사용자에게 묻는 단계는 호스트의 질문 도구(Claude Code의 `AskUserQuestion` 등, 없으면 일반 텍스트)로
-  묻는다. 하위 에이전트로 실행되어 직접 물을 수 없으면 필요한 질문과 누락 정보를 구체적으로 적어
-  메인 에이전트에 반환한다.
+  바로 묻는다. 원문이 대화에 있으므로 다시 요약해 옮기지 않고 원문을 근거로 작성한다.
 - 파일 읽기·검색·셸·편집은 현재 호스트가 제공하는 기능으로 수행한다. 없는 도구를 호출했다고 말하지 않는다.
 - 사용자가 요청한 범위와 현재 권한을 넘는 변경을 하지 않는다.
 
@@ -283,6 +286,8 @@ grep -r "ProcessingStatus" {SKILL_ROOTS}
 | 동일하거나 유사한 `name` 의 SKILL.md가 존재함               | **UPDATE** |
 
 UPDATE 모드라면 기존 SKILL.md를 반드시 읽은 뒤 진행한다. 기존 파일은 그 자리에서 갱신한다.
+갱신 전에 [코드 대조 점검](drift-check.md)을 해당 도메인 범위로 수행한다. 이번 입력과 무관하게
+이미 코드와 어긋난 항목이 있으면 함께 고칠지 사용자에게 묻는다.
 
 화면 구현이 진행된 도메인의 `_scenario`를 UPDATE할 때, 또는 "화면에서 안 쓰는 필드 표시해줘" 같은
 요청이 오면 포맷 규칙의 화면 미사용 필드 마킹 기준에 따라 화면 코드에서 필드 참조를 확인하고
@@ -326,3 +331,10 @@ UPDATE 모드라면 기존 SKILL.md를 반드시 읽은 뒤 진행한다. 기존
 
 FAIL 항목이 있으면 파일을 수정한 뒤 해당 항목을 재검증하고, 최신 결과로 다시
 출력한다.
+
+---
+
+### 6단계 — 이해도 확인 제안
+
+[이해도 확인](comprehension-check.md)의 제안 조건에 해당하면 결과 리포트 끝에 제안한다.
+사용자가 수락하면 그 문서의 절차대로 진행한다. 해당하지 않으면 제안하지 않는다.

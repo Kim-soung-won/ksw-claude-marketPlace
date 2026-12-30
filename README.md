@@ -7,8 +7,8 @@ Claude Code·Codex 플러그인 마켓플레이스. 프론트엔드 개발과 Cl
 
 ## Codex 지원
 
-16개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
-격리된 작업이 필요하면 에이전트 18개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
+15개 플러그인과 외부 스킬 플러그인 1개를 모두 Codex 카탈로그에 등록했다. 스킬은 플러그인 설치 후 사용할 수 있고,
+격리된 작업이 필요하면 에이전트 13개를 별도로 등록한다. wiki 커맨드 3개는 스킬로도 제공한다.
 [Codex 설치·갱신·지원 범위](docs/codex.md)를 참고한다. `claude-code-docs-plugin`은
 Codex에서 실행해도 Claude Code 정의를 관리하는 도구다.
 
@@ -31,17 +31,16 @@ Claude Code 안에서 두 줄이면 끝이다.
 
 | 플러그인 | 하는 일 | 구성 |
 |---|---|---|
-| [`frontend-support-plugin`](plugins/frontend-support-plugin/) | FSD 구조·컴포넌트 설계·Vitest 작성과 감사 | 에이전트 3 · 스킬 9 |
+| [`frontend-support-plugin`](plugins/frontend-support-plugin/) | FSD 구조·컴포넌트 설계·Vitest 작성과 감사 | 에이전트 4 · 스킬 9 |
 | [`codex-docs-plugin`](plugins/codex-docs-plugin/) | 공식 문서 기반 Codex 확장 작성·진단 | 스킬 1 |
-| [`claude-code-docs-plugin`](plugins/claude-code-docs-plugin/) | Claude Code 에이전트·스킬·훅·MCP 작성·진단 | 에이전트 6 · 스킬 3 |
-| [`domain-knowledge-plugin`](plugins/domain-knowledge-plugin/) | API·도메인·시나리오 스킬 기록·감사 | 에이전트 2 · 스킬 1 |
+| [`claude-code-docs-plugin`](plugins/claude-code-docs-plugin/) | Claude Code 에이전트·스킬·훅·MCP 작성·점검(규격은 공식 문서 조회) | 에이전트 2 · 스킬 2 |
+| [`domain-knowledge-plugin`](plugins/domain-knowledge-plugin/) | API·도메인·시나리오 스킬 기록·코드 대조·이해도 확인 | 에이전트 1 · 스킬 1 |
 | [`wiki-manager-plugin`](plugins/wiki-manager-plugin/) | Obsidian 캡처·결정화·프로젝트 등록·위키링크 | 에이전트 1 · 스킬 4 · Claude 커맨드 3 |
 | [`mfe-architecture-plugin`](plugins/mfe-architecture-plugin/) | MF 설정·경계·런타임 진단·Remote 계약 | 에이전트 2 · 스킬 3 |
 | [`ui-template-manage-plugin`](plugins/ui-template-manage-plugin/) | 공용 컴포넌트 인터페이스 문서화 | 에이전트 1 · 스킬 1 |
-| [`planning-plugin`](plugins/planning-plugin/) | 기존 코드 변경 계획 JSON 수립 | 에이전트 1 · 스킬 1 |
 | [`agent-factory-plugin`](plugins/agent-factory-plugin/) | 커밋 세션 캡처·피드백·Observer 조회 | 에이전트 1 · 스킬 1 · 훅·MCP |
 | [`module-federation-official-plugin`](plugins/module-federation-official-plugin/) | 공식 Module Federation 통합 스킬 | 스킬 1 |
-| [`architecture-manage-plugin`](plugins/architecture-manage-plugin/) | C4 모델링·동기화·브리핑 | 에이전트 1 · 스킬 3 |
+| [`architecture-manage-plugin`](plugins/architecture-manage-plugin/) | C4 모델링·동기화·브리핑 · [ADR 관리·조회](plugins/architecture-manage-plugin/README.md) · [설계 결정](docs/adr/README.md) | 에이전트 1 · 스킬 4 |
 | [`script-flow-docs-plugin`](plugins/script-flow-docs-plugin/) | 스크립트 실행 흐름 Mermaid 문서(FLOW.md) 작성·동기화 | 스킬 1 |
 | [`browser-verify-plugin`](plugins/browser-verify-plugin/) | 실행 중인 화면을 임시 Chrome 으로 점검(키보드·포커스·폭별 넘침·layout shift) | 스킬 1 |
 | [`learning-coach-plugin`](plugins/learning-coach-plugin/) | 목표 중심 학습·예시 코드·Mermaid·시험·복습·Notion 인계 절차 | 스킬 1 |

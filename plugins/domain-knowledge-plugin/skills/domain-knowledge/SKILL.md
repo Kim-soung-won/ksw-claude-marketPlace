@@ -1,18 +1,18 @@
 ---
 name: domain-knowledge
-description: API 명세·도메인 규칙·시나리오를 프로젝트 스킬로 기록·갱신하거나 코드와의 어긋남을 감사할 때 사용한다.
+description: 협업자·기획자에게 받은 API 명세·도메인 규칙·시나리오·필드 의미를 프로젝트 도메인 스킬(_api/_domain/_scenario)로 기록·갱신하거나, 기록된 도메인 스킬이 현재 코드와 맞는지 점검하거나, 다른 독자도 같은 뜻으로 읽는지 확인할 때 사용한다. 협업자가 Request/Response Body를 공유하며 화면 개발을 요청하면 "스킬 만들어줘"라는 말이 없어도 구현 전에 먼저 사용한다. "이 API 스펙 기록해줘", "도메인 스킬 갱신해줘", "도메인 스킬 지금 코드랑 맞아?", "다른 사람이 읽어도 같은 뜻인지 봐줘" 같은 요청이 해당한다.
 ---
 
 # domain-knowledge
 
-아래에서 요청에 맞는 업무 하나를 선택한다. 각 업무 절차의 원본은 호스트 중립 문서다.
+요청에 맞는 업무 하나를 고른다. 모두 메인 에이전트가 원문이 있는 대화에서 직접 수행한다.
 
 | 업무 | 원본 절차 |
 |---|---|
-| 제공된 API·시나리오·도메인 규칙을 프로젝트 스킬로 기록·갱신한다. | [domain-skill-manager 절차](../../resources/domain-skill-manager/procedure.md) |
-| 도메인 스킬의 명세·타입·연결 일관성과 관련 테스트의 존재·명세 연결을 읽기 전용으로 감사한다. | [domain-skill-reviewer 절차](../../resources/domain-skill-reviewer/procedure.md) |
+| 받은 API·시나리오·도메인 규칙을 프로젝트 스킬로 기록·갱신한다. 화면 개발 요청과 함께 명세가 오면 구현 전에 먼저 기록한다. | [기록·갱신 절차](../../resources/domain-skill-manager/procedure.md) |
+| 기록된 도메인 스킬이 현재 코드·테스트와 어긋났는지 읽기 전용으로 점검한다. 도메인 스킬을 근거로 구현·테스트를 시작하기 직전에도 대상 범위만 수행한다. | [코드 대조 점검](../../resources/domain-skill-manager/drift-check.md) |
+| 원문을 모르는 독자에게 질문해 작성한 스킬이 같은 뜻으로 읽히는지 확인한다. | [이해도 확인](../../resources/domain-skill-manager/comprehension-check.md) |
 
-해당 에이전트(`domain-skill-manager`·`domain-skill-reviewer`)가 등록되어 있고 위임 도구를
-쓸 수 있으면 입력·범위·출력 형식을 전달해 위임하고, 반환된 결과를 그대로 전달한다.
-에이전트를 쓸 수 없으면 선택한 절차 문서를 읽고 현재 에이전트가 같은 절차를 직접 수행한다.
-결과는 절차 문서가 지정한 형식을 따른다.
+이해도 확인의 답하는 쪽은 `domain-skill-reviewer` 에이전트다. 위임할 때는 SKILL.md 경로와
+질문만 넘기고 원문·정답·작성 의도는 넘기지 않는다. 그 에이전트를 쓸 수 없으면 이해도 확인은
+생략하고 그 사실을 알린다.

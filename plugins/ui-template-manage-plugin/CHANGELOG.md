@@ -1,5 +1,10 @@
 # Changelog — ui-template-manage-plugin
 
+## [1.2.1] - 2026-12-22
+
+### 변경
+- component-skill-manager description에서 삭제된 `domain-skill-manager` 에이전트를 가리키던 경계 문장을 뺐다.
+
 ## [1.2.0] - 2026-09-28
 
 ### 변경

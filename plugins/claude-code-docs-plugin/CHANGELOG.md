@@ -1,5 +1,41 @@
 # Changelog — claude-code-docs-plugin
 
+## [0.7.0] - 2026-12-22
+
+### 제거
+- 공식 문서 사본을 삭제했다: `subagent-docs/`, `skill-docs/`, `skill-best-practices/`, `mcp-docs/`,
+  `claude-code-hooks` 스킬. 받아 온 시점이 기록되지 않아 낡아도 드러나지 않았고, 필요한 페이지 하나를
+  조회하는 것보다 컨텍스트를 더 썼다.
+- `claude-skill-creator`·`hook-manager`·`mcp-server-creator` 에이전트와 Codex 템플릿을 삭제했다. 격리할
+  이유가 문서 사본을 품는 데 있었으므로, 사본이 빠진 뒤에는 `claude-maintenance` 스킬로 메인에서 직접 수행한다.
+
+### 추가
+- `resources/official-docs.md`: 공식 문서 조회 규칙(설치 버전 확인, 공식 도메인 한정, 페이지 직접 열기,
+  미확인 규격 구분, 근거 링크)과 주제별 진입점.
+
+### 변경
+- 서브에이전트·스킬·훅·MCP 작성 절차와 스펙 체크리스트가 규격을 공식 문서에서 확인하도록 바꿨다.
+  저장소 규약(자격 증명 평문 금지, 기존 설정 병합, 경로 변수, 사용자 구성 명령 미실행 등)은 유지했다.
+
+## [0.6.0] - 2026-12-22
+
+### 제거
+- `subagent-creator` 에이전트(Claude 정의·Codex 템플릿)를 제거했다. subagent 작성은 결과를 대화에서
+  바로 확인·수정해야 하므로 `claude-maintenance` 스킬로 메인 에이전트가 직접 수행한다.
+  절차 원본 `resources/subagent-creator/procedure.md`는 유지한다.
+
+### 변경
+- `subagent-evaluator`를 원문을 모르는 독자로 다시 설계했다. 정답 없이 받은 라우팅 시험(에이전트
+  description 목록 + 요청 문장)과 본문 시험(정의 경로 + 과제)에 문서만 근거로 답하고, 판정·개선안은
+  내지 않는다. 도구는 `Read, Grep, Glob`로 좁혔다.
+- 기존 evaluator의 스펙 검사를 `resources/subagent-creator/spec-checklist.md`로 옮겼다. 작성 직후
+  게이트와 기존 정의 점검(메인에서 읽기 전용)에 쓰며, 매번 문서 전부를 읽던 강제 대신
+  `subagent-docs/index.md` 라우팅을 따른다.
+- 메인 쪽 이해도 확인 절차 `resources/subagent-creator/comprehension-check.md`를 추가했다. 의도를 아는
+  메인이 시험과 정답을 만들고, 독자의 답과 대조해 다르게 읽히거나 판단할 수 없는 문구를 고친다.
+- `claude-maintenance` 스킬 업무 표, subagent-cost-auditor·hook-manager·mcp-server-creator·
+  claude-skill-creator 절차의 역할 안내를 새 구조에 맞췄다.
+
 ## [0.5.0] - 2026-09-28
 
 ### 변경

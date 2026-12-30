@@ -1,5 +1,25 @@
 # Changelog — domain-knowledge-plugin
 
+## [3.0.0] - 2026-12-22
+
+### 제거
+- `domain-skill-manager` 에이전트와 Codex 템플릿을 삭제했다. 기록·갱신은 `domain-knowledge` 스킬로
+  메인 에이전트가 직접 수행한다. 협업자 원문을 요약해 옮기는 손실, 질문 왕복, 기록 후 구현을 위해
+  같은 스킬을 다시 읽는 비용을 없앤다.
+- `domain-skill-reviewer`의 양식 감사(frontmatter·섹션·trio·역할 월경)와 수정 모드, `review-output-format.md`를
+  제거했다. 작성 직후 검사는 기록 절차의 일관성 게이트와 자가 검증이 맡는다.
+
+### 변경
+- `domain-skill-reviewer`를 원문을 모르는 첫 독자로 다시 설계했다. SKILL.md 경로와 질문만 받아 문서만
+  근거로 답하고, 여러 뜻으로 읽히거나 판단할 수 없는 질문을 표시한다. 도구는 Read·Grep·Glob,
+  모델은 세션 상속으로 바꿨다.
+- 코드 정합성 검사와 테스트 존재 검사를 `resources/domain-skill-manager/drift-check.md`·`test-presence.md`로
+  옮겼다. UPDATE 모드 진입 시, 도메인 스킬을 근거로 구현을 시작하기 직전, 사용자 요청 시 메인이 수행한다.
+
+### 추가
+- `comprehension-check.md`: 원문을 아는 메인이 질문과 정답을 만들고, 독자의 답과 대조해 모호함·누락을
+  찾는 이해도 확인 절차. 새 도메인이나 분기가 많은 명세에서만 제안한다.
+
 ## [2.0.0] - 2026-11-11
 
 ### 제거

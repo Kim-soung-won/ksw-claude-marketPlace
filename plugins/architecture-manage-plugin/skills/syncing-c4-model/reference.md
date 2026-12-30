@@ -27,6 +27,7 @@
   존재해야 import가 성공한다. 비어 있어도 빈 배열로 유지한다 — 편집 중
   배열을 삭제하지 않는다.
 - `viewLevel`: `'system' | 'container' | 'component' | 'code'`.
+- `verifiedCommit`(선택): 모델 전체를 코드와 대조한 기본 브랜치의 전체 커밋 ID. 병합 뒤 확인을 마쳤을 때만 바꾼다.
 
 ## 노드 공통 필드와 계층 참조
 
@@ -34,6 +35,10 @@
 `name`, `type`, `position`(`{"x": n, "y": n}`), `connections`(없으면 `[]`).
 `technology`와 `description`은 스펙상 선택이지만 이 프로젝트에서는 항상
 채운다.
+
+선택 필드 `adrs`: 이 요소를 바꿀 때 다시 봐야 하는 ADR의 ID와 이유. [참조 기준](../../resources/adr-links.md)을 따른다.
+
+선택 필드 `group`: 같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름. 형제가 묶여 있으면 새 노드도 기존 이름 중 맞는 것을 쓰고, 맞는 묶음이 없으면 새 이름을 정한다.
 
 선택 필드 `healthCheck`(`{"url": string, "verified": boolean,
 "intervalMs"?: number}`): 실행 중인 HTTP 서비스 노드에만 붙는 라이브 health
@@ -51,6 +56,9 @@ check 주소다. 앱이 이 주소를 폴링해 해당 노드로 들어오는 �
 | `"container"` | `systemId` |
 | `"component"` | `systemId` + `containerId` |
 | `"code"` | `systemId` + `containerId` + `componentId` (+ `codeType`) |
+
+DB·캐시·파일 저장소는 컨테이너가 가장 아래 단계다. 테이블·컬렉션을 컴포넌트로 넣지 않으며,
+컴포넌트가 저장소에 하는 일은 그 컴포넌트의 `description`에 적는다.
 
 연결(`connections`)은 **같은 레벨의 노드끼리만** 만든다: system↔system,
 container↔container, component↔component. 노드를 삭제할 때는 다른 노드의

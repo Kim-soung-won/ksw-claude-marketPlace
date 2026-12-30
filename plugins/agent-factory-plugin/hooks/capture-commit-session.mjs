@@ -50,7 +50,7 @@
  *
  * JSONL 구조(uuid·마지막 event 등)의 근거는 claude-code-docs-plugin의
  * claude-code-jsonl 스킬이고, hook 입력 필드(`transcript_path` 등)의 근거는
- * 같은 플러그인의 claude-code-hooks 스킬이다.
+ * 공식 훅 문서(https://code.claude.com/docs/en/hooks)다.
  */
 import fs from "node:fs";
 import path from "node:path";
