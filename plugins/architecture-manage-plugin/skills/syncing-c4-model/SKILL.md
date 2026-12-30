@@ -30,6 +30,8 @@ allowed-tools: Bash(python3 -m json.tool *), Bash(har context), Bash(har context
 
 다음은 아키텍처 영향이 **아니므로** JSON을 건드리지 않는다: 함수 내부 구현
 변경, 버그 수정, 경계가 불변인 리팩터링, 스타일·테스트·문서 변경.
+테이블의 추가·변경도 노드로 만들지 않는다. DB `description`에 적힌 내용이나 관련
+`adrs`가 달라졌을 때만 DB 노드를 고친다.
 
 ## 2. 업데이트 절차
 
@@ -42,6 +44,8 @@ allowed-tools: Bash(python3 -m json.tool *), Bash(har context), Bash(har context
    `description`·`technology` 수정, `connections` 추가/삭제로 번역한다.
    스키마 필드·technology 카탈로그·position 관례는
    [reference.md](reference.md)를 참고한다.
+   등록된 프로젝트에서는 새로 생기거나 바뀐 요소에 걸리는 ADR을 다시 조회해
+   [참조 기준](../../resources/adr-links.md)에 따라 `adrs`도 고친다.
 3. **증분 편집(Edit) 우선**: 기존 JSON에서 영향받은 노드·연결만 Edit로
    고친다. 변경이 광범위해(예: 서비스 대부분의 경계가 바뀜) 증분 편집이
    비효율적일 때만 `c4-modeling` 스킬로 전체 재생성한다.
@@ -69,7 +73,7 @@ allowed-tools: Bash(python3 -m json.tool *), Bash(har context), Bash(har context
    ```
    `verifiedCommit`이 없거나 이력에 없거나 조상이 아니면 범위를 추측하지 않는다. TIP의 코드와 모델 전체를 대조한다.
 2. **대조하기**: 1절 기준으로 구조에 영향이 있는 변경을 골라 TIP의 코드로 확인한다. ADR의 검토 지점이 최신이라는 이유로 C4 확인을 생략하지 않는다.
-3. **반영하기**: 빠진 변경을 2절에 따라 모델에 반영하고 검증한다. 코드에 없는 노드는 지운다.
+3. **반영하기**: 빠진 변경을 2절에 따라 모델에 반영하고 검증한다. 등록된 프로젝트에서는 범위에서 새로 생기거나 바뀐 요소와 ADR을 대조해 [빠진 ADR 참조](../../resources/adr-links.md)도 채운다. 코드에 없는 노드는 지운다.
 4. **지점 옮기기**: 범위 전체를 확인했을 때만 `verifiedCommit`을 TIP의 전체 커밋 ID로 바꾼다. 구조 변경이 없었어도 옮긴다. 확인하지 못한 파일이 남았으면 그대로 두고 남은 범위를 알린다. 범위에 모델 파일과 ADR 문서 변경만 있으면 옮기지 않는다.
 5. **커밋**: 임의로 커밋하지 않는다. ADR 정리와 함께 진행 중이면 같은 커밋에 넣도록 알린다.
 

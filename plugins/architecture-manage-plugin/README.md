@@ -13,9 +13,9 @@ C4 모델 해석은 c4-schema-reader 에이전트가 맡는다.
 
 ## C4와 ADR의 역할
 
-C4 모델은 지금 구현된 구조를, ADR은 그 구조를 정한 과정과 이력을 담는다. ADR에 등록된 프로젝트에서는 결정·미결 질문·용어의 원본이 ADR이고, 등록되지 않은 프로젝트에서는 모델 파일의 `designIntent`에 기록한다. C4 요소에 ADR ID를 적지 않고 필요할 때 ADR을 조회한다.
+C4 모델은 지금 구현된 구조를, ADR은 그 구조를 정한 과정과 이력을 담는다. ADR에 등록된 프로젝트에서는 결정·미결 질문·용어의 원본이 ADR이고, 등록되지 않은 프로젝트에서는 모델 파일의 `designIntent`에 기록한다. C4 요소의 `adrs`에는 [기준](resources/adr-links.md)에 따라 관련 ADR의 ID와 이유만 적는다. 요소가 많으면 `group`으로 묶음 이름을 적는다. C4 Modelizer 앱은 두 필드를 유지하지만 아직 화면에 표시하지 않는다.
 
-모델은 작업 중에 고치고 병합 뒤에 한 번 더 확인한다. 어느 커밋까지 확인했는지는 모델 파일의 `verifiedCommit`에 남긴다. ADR 검토 지점은 C4 확인 완료를 의미하지 않는다. `verifiedCommit`은 아직 C4 Modelizer 앱의 타입에 없으며, 앱에서 스키마를 다시 생성하기 전에 타입을 먼저 추가해야 한다.
+모델은 작업 중에 고치고 병합 뒤에 한 번 더 확인한다. 어느 커밋까지 확인했는지는 모델 파일의 `verifiedCommit`에 남긴다. ADR 검토 지점은 C4 확인 완료를 의미하지 않는다. C4 Modelizer 앱은 이 값을 가져오기·편집·내보내기에서 그대로 유지한다.
 
 ## 용어와 식별자
 
@@ -46,7 +46,7 @@ DB를 분리하려면 모든 명령에 동일한 HAR_DB 환경 변수를 설정�
 
 ## 작업에 맞는 ADR 탐색
 
-`har context`는 요청할 때 프로젝트에 유효한 결정을 주제와 함께 조회한다. [조회 지침](skills/adr-management/references/context.md)에 따라 Agent가 탐색 시점과 범위를 정한다. 기존 `alwaysRead`는 무시한다. 기존에 자동 적용되던 공통 원칙은 `har common list`에서 확인할 수 있다. 프로젝트가 명시적으로 채택한 경우에만 `har reference follow`로 연결한다.
+`har context`는 요청할 때 프로젝트에 유효한 결정을 주제와 함께 조회한다. [조회 지침](skills/adr-management/references/context.md)에 따라 Agent가 탐색 시점과 범위를 정한다. 기존 `alwaysRead`는 무시한다. 여러 프로젝트가 함께 지키는 규칙은 ADR로 만들지 않고 표준 문서로 관리한다.
 
 ## 지원 범위
 
@@ -56,8 +56,9 @@ HAR에서 설계한 기능은 아래 명령으로 기록한다. 테이블이 있
 |---|---|---|---|
 | 결정 일부 분리 | 047, 080 | [extractedFrom 기록](skills/adr-management/references/record.md), history, --revision | 원본 판본이 있는 DB가 필요하다. 이력 복원은 ID를 보존하는 백업을 사용한다. |
 | 세부 범위(화면·모듈) 결정과 부분 대체 | 003, 037, 043, 082 | `review start --area`, scope 세부 키, `supersedes` details.scope | 세부 범위·부분 대체가 얽힌 Topic은 자동으로 적용 범위를 계산하지 않고 needsReview로 알린다 |
-| 공통 원칙과 일반 공통 결정 | 003, 075, 076 | `policy: true`, `common list`, `reference follow` | 분류는 조회 순서와 적용 여부를 바꾸지 않는다 |
-| 공통 결정 채택(FOLLOW)과 파생 프로젝트 분기(PIN) | 052, 075 | `reference follow`, `reference fork`, `reference list` | 채택·분기 기록은 지울 수 없다. 중단은 retires ADR로 남긴다 |
+| 파생 프로젝트 분기(PIN) | 052 | `reference fork`, `reference list` | 분기 기록은 지울 수 없다 |
+| 예전 공통 ADR 조회 | 075 | `common list`, `reference list` | 새로 만들거나 채택하도록 안내하지 않는다. 명령과 저장된 기록은 남아 있다 |
+| C4 요소의 ADR 참조 | 038 | [참조 기준](resources/adr-links.md), `schema/check-adr-links.mjs` | 적힌 참조만 검사하며 빠진 참조는 Agent가 찾는다 |
 | 설계 대안의 독립 기록과 다른 프로젝트 검토 조회 | 064~070, 072 | `alternative add`, `alternative history`, `review show`의 alternatives | Agent가 설계와 맥락을 대조해 재검토 대안을 기록하고 근거와 예외 사유를 사후 안내한다 |
 | 판단 교정과 오귀속 ADR 삭제 | 017, 071, 074, 077 | `correction add`, `correction list`, `correction delete-adr` | 다른 기록이 참조하는 ADR은 삭제할 수 없다 |
 | 장애·실험 근거 | 004, 014, 029, 040 | `evidence add`, `review show`, ADR 조회의 evidence | 근거 수정·삭제는 지원하지 않는다 |

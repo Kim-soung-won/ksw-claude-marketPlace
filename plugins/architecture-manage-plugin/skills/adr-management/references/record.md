@@ -8,7 +8,7 @@ HAR은 하네스 자체의 결정을 담은 ADR이다. `har`는 CLI 명령이다
 
 ## 한 질문 열기
 
-아래 값은 예시다. 실제 질문과 기존 Topic ID를 사용한다. 모든 명령은 JSON을 반환한다. --common은 공통 소유이고 --project는 명시한 프로젝트 소유다. 생략하면 현재 저장소의 프로젝트를 읽는다.
+아래 값은 예시다. 실제 질문과 기존 Topic ID를 사용한다. 모든 명령은 JSON을 반환한다. --project는 명시한 프로젝트 소유다. 생략하면 현재 저장소의 프로젝트를 읽는다.
 
 ```sh
 har review list --all --topic graph-renderer
@@ -42,14 +42,13 @@ start 결과에 needsReview가 참이면 현행 판본을 하나로 정할 수 �
 
 ## 채택
 
-첫 결정은 `har id`로 새 ID를 발급하고 docs/adr 아래에 해당 ID와 .md로 파일명을 만든다. 기존 결정은 같은 파일을 편집한다. 다음 예시의 꺾쇠 항목과 날짜를 실제 값으로 바꾼다. 공통 소유라면 scope를 `{common: true}`로 둔다. 세부 범위 Review라면 scope에 같은 키를 그대로 둔다(예: `{projectId: "<프로젝트 ID>", screen: admin}`). 새 세부 범위 결정은 같은 Topic에 기존 결정이 있어도 새 ID로 채택할 수 있다. 기존 결정을 일부 범위에서만 대체하면 `supersedes: [{adrId: "<기존 ID>", reason: "<이유>", details: {scope: {screen: admin}}}]`처럼 details.scope를 쓴다. 부분 대체된 결정은 조회 시 needsReview로 표시되며 어느 범위에 무엇이 적용되는지 원문으로 확인한다. 날짜만 있는 효력일은 project.yaml의 timeZone(없으면 Asia/Seoul) 자정이다.
+첫 결정은 `har id`로 새 ID를 발급하고 docs/adr 아래에 해당 ID와 .md로 파일명을 만든다. 기존 결정은 같은 파일을 편집한다. 다음 예시의 꺾쇠 항목과 날짜를 실제 값으로 바꾼다. 세부 범위 Review라면 scope에 같은 키를 그대로 둔다(예: `{projectId: "<프로젝트 ID>", screen: admin}`). 새 세부 범위 결정은 같은 Topic에 기존 결정이 있어도 새 ID로 채택할 수 있다. 기존 결정을 일부 범위에서만 대체하면 `supersedes: [{adrId: "<기존 ID>", reason: "<이유>", details: {scope: {screen: admin}}}]`처럼 details.scope를 쓴다. 부분 대체된 결정은 조회 시 needsReview로 표시되며 어느 범위에 무엇이 적용되는지 원문으로 확인한다. 날짜만 있는 효력일은 project.yaml의 timeZone(없으면 Asia/Seoul) 자정이다.
 
 ```markdown
 ---
 id: "<ADR ID>"
 topicId: graph-renderer
 status: Accepted
-# policy: true      # 공통 ADR의 성격이 공통 원칙일 때만 사용
 scope: {projectId: "<프로젝트 ID>"}
 recordedAt: "2026-12-22"
 effectiveFrom: "2026-12-22"
@@ -93,6 +92,10 @@ har review adopt --id "$RID" --file "$FILE" --reason "$REASON" --expect "$CURREN
 ```
 
 결과의 resultRevisionId로 저장된 원문을 조회한다. 관계나 판본 검증에 실패하면 SQLite 변경은 함께 취소되며 Git 파일은 그대로 남는다. 충돌 시 최신 ID만 바꿔 재실행하지 않는다.
+
+## C4 요소에 연결
+
+저장소에 C4 모델이 있으면 ADR 문서를 쓰거나 대체·폐기하는 같은 작업에서 [참조 기준](../../../resources/adr-links.md)에 따라 요소의 `adrs`를 고친다. 기능 브랜치에서 문서를 쓰는 시점에 하며 DB 채택을 기다리지 않는다.
 
 ## 기존 ADR의 일부 분리
 

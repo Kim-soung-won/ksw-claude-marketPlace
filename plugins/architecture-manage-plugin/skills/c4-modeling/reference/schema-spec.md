@@ -37,7 +37,24 @@
 - `name`: string
 - `position`: `{ "x": number, "y": number }`
 - `type`: 노드 유형 문자열
-- 선택: `description`, `url`, `technology`, `healthCheck`
+- 선택: `description`, `url`, `technology`, `healthCheck`, `group`, `adrs`
+
+### group 필드 (선택 — 묶어 보기용)
+
+같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름이다. 같은 부모에서 이름이 같은 노드가 한 묶음이다.
+
+```json
+"group": "주문 처리"
+```
+
+- 형제 노드가 많아(대략 8개 이상) 한 화면에서 흐름을 읽기 어려울 때 쓴다. 적으면 생략한다.
+- 기술 종류보다 맡은 기능으로 묶고, 비개발자도 이해할 이름을 쓴다. 한 부모 안에서 묶기 시작했으면 형제 노드에 모두 적는다.
+- 묶음은 보기 위한 구분이다. 별도 노드나 연결을 만들지 않는다.
+
+### adrs 필드 (선택 — ADR에 등록된 프로젝트용)
+
+이 노드를 바꿀 때 다시 봐야 하는 ADR의 `id`와 `reason`이다. 다른 프로젝트에서 이어받은 ADR에만 `source`를 적는다.
+무엇을 언제 적을지는 [참조 기준](../../../resources/adr-links.md)을 따른다.
 
 ### 노드 유형별 필수 필드
 
@@ -49,6 +66,13 @@
 | 코드     | `"code"`      | `systemId` + `containerId` + `componentId` 필수 | `codeType`('class'\|'function'\|'interface'\|'variable'\|'other'), 선택 `code`, `connections[]` |
 
 `connections`는 모든 노드에 배열로 반드시 포함(연결 없으면 `[]`).
+
+**데이터 저장소는 컨테이너가 가장 아래 단계다.** DB·캐시·파일 저장소는 컨테이너 하나로 두고 그 안에
+컴포넌트를 만들지 않는다. 컴포넌트는 코드로 만든 기능 단위이며 테이블·컬렉션·버킷은 데이터이기 때문이다.
+
+- 구조를 이해하는 데 필요한 주요 테이블은 저장소의 `description`에 이름과 역할만 적는다. 전체 테이블 구조는 ERD 같은 별도 문서에서 다룬다.
+- 테이블에 관한 ADR은 저장소의 `adrs`에 적는다.
+- 연결은 같은 레벨끼리만 가능하므로, 저장소를 쓰는 관계는 컨테이너끼리의 연결로 표현하고 컴포넌트가 저장소에 하는 일은 그 컴포넌트의 `description`에 적는다.
 
 **ConnectionData** (소스 노드 `connections` 안): `targetId`(필수), 선택 `label`,
 `technology`, `description`, `sourceHandle`, `targetHandle`, `labelPosition`, `bidirectional`.

@@ -115,6 +115,25 @@ export function validateModelFile(model) {
       if (!b.position || typeof b.position.x !== "number" || typeof b.position.y !== "number")
         E(`${b.id}: position 누락/형식 오류`);
       if (!Array.isArray(b.connections)) E(`${b.id}: connections 배열 누락 (없으면 [])`);
+      if (b.group !== undefined && (typeof b.group !== "string" || !b.group.trim()))
+        E(`${b.id}: group은 비어 있지 않은 문자열이어야 합니다`);
+      if (b.adrs !== undefined) {
+        if (!Array.isArray(b.adrs)) E(`${b.id}: adrs는 배열이어야 합니다`);
+        else {
+          const seenAdrs = new Set();
+          b.adrs.forEach((ref, j) => {
+            const at = `${b.id}: adrs[${j}]`;
+            if (!ref || typeof ref !== "object") return E(`${at}가 객체가 아닙니다`);
+            if (typeof ref.id !== "string" || !ref.id.trim()) E(`${at}: id 누락`);
+            if (typeof ref.reason !== "string" || !ref.reason.trim()) E(`${at}: reason(이유) 누락`);
+            if (ref.source !== undefined && (typeof ref.source !== "string" || !ref.source.trim()))
+              E(`${at}: source는 원래 프로젝트의 ID여야 합니다`);
+            const key = JSON.stringify([ref.source, ref.id]);
+            if (seenAdrs.has(key)) E(`${at}: ${ref.id} 중복`);
+            seenAdrs.add(key);
+          });
+        }
+      }
       if (typeof b.id === "string" && b.id) {
         if (byId.has(b.id)) E(`id 중복: ${b.id}`);
         byId.set(b.id, b);

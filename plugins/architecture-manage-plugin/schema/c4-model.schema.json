@@ -2,6 +2,28 @@
   "$ref": "#/definitions/C4ModelFile",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "definitions": {
+    "AdrReference": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "관련 ADR의 ID",
+          "type": "string"
+        },
+        "reason": {
+          "description": "이 요소를 바꿀 때 해당 ADR을 다시 봐야 하는 이유",
+          "type": "string"
+        },
+        "source": {
+          "description": "다른 프로젝트에서 이어받은 ADR일 때만 적는 원래 프로젝트의 ID",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "reason"
+      ],
+      "type": "object"
+    },
     "ApplianceKind": {
       "description": "appliance(네트워크 장비)의 세부 종류 — 아이콘·색을 결정한다.",
       "enum": [
@@ -36,8 +58,15 @@
         "codeElements": {
           "items": {
             "additionalProperties": false,
-            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
+            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck·adrs·group 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
             "properties": {
+              "adrs": {
+                "description": "이 요소를 바꿀 때 다시 봐야 하는 ADR",
+                "items": {
+                  "$ref": "#/definitions/AdrReference"
+                },
+                "type": "array"
+              },
               "code": {
                 "type": "string"
               },
@@ -64,6 +93,10 @@
                 "type": "string"
               },
               "description": {
+                "type": "string"
+              },
+              "group": {
+                "description": "같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름",
                 "type": "string"
               },
               "healthCheck": {
@@ -133,8 +166,15 @@
         "components": {
           "items": {
             "additionalProperties": false,
-            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
+            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck·adrs·group 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
             "properties": {
+              "adrs": {
+                "description": "이 요소를 바꿀 때 다시 봐야 하는 ADR",
+                "items": {
+                  "$ref": "#/definitions/AdrReference"
+                },
+                "type": "array"
+              },
               "connections": {
                 "items": {
                   "$ref": "#/definitions/ConnectionData"
@@ -145,6 +185,10 @@
                 "type": "string"
               },
               "description": {
+                "type": "string"
+              },
+              "group": {
+                "description": "같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름",
                 "type": "string"
               },
               "healthCheck": {
@@ -212,8 +256,15 @@
         "containers": {
           "items": {
             "additionalProperties": false,
-            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
+            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck·adrs·group 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
             "properties": {
+              "adrs": {
+                "description": "이 요소를 바꿀 때 다시 봐야 하는 ADR",
+                "items": {
+                  "$ref": "#/definitions/AdrReference"
+                },
+                "type": "array"
+              },
               "connections": {
                 "items": {
                   "$ref": "#/definitions/ConnectionData"
@@ -221,6 +272,10 @@
                 "type": "array"
               },
               "description": {
+                "type": "string"
+              },
+              "group": {
+                "description": "같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름",
                 "type": "string"
               },
               "healthCheck": {
@@ -299,8 +354,15 @@
         "systems": {
           "items": {
             "additionalProperties": false,
-            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
+            "description": "C4 Modelizer가 실제로 export/import 하는 **파일 전체**의 타입.\n\n이 파일이 모델 JSON 스키마의 **단일 진실 소스(single source of truth)**다. jsonIO.ts가 내보내는 형태(FlatC4Model + schemaVersion + 선택적 deployment)를 그대로 반영하며, 앱이 블록에 얹는 healthCheck·adrs·group 확장 필드도 포함한다.\n\n여기서 JSON Schema를 생성한다:   npm run gen:schema  →  .claude/schema/c4-model.schema.json 타입이 바뀌면 스키마를 다시 생성하기만 하면 되므로 산문 스펙과 달리 드리프트가 없다.",
             "properties": {
+              "adrs": {
+                "description": "이 요소를 바꿀 때 다시 봐야 하는 ADR",
+                "items": {
+                  "$ref": "#/definitions/AdrReference"
+                },
+                "type": "array"
+              },
               "connections": {
                 "items": {
                   "$ref": "#/definitions/ConnectionData"
@@ -314,6 +376,10 @@
                 "type": "array"
               },
               "description": {
+                "type": "string"
+              },
+              "group": {
+                "description": "같은 부모 안에서 함께 묶어 보여 줄 묶음의 이름",
                 "type": "string"
               },
               "healthCheck": {

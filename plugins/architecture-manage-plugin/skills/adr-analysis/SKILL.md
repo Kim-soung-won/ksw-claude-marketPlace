@@ -13,11 +13,11 @@ HAR은 하네스 자체의 결정을 구분한 ADR이다. `har`는 실행 명령
 프로젝트 루트에서 실행한다. Claude Code에서는 플러그인의 bin/har가 PATH에 연결되므로 `har`를 직접 호출한다. Codex 등에서 경로가 없거나 동명 명령과 충돌하면 이 SKILL.md가 있는 디렉터리 기준 `../../bin/har`의 절대 경로를 인용해 사용한다. 동봉한 실행 파일은 macOS Apple Silicon용이다.
 
 - 환경은 `har --doctor`, 중앙 DB의 상태는 `har status`로 확인한다. 프로젝트는 저장소의 `.architecture/project.yaml`에서 찾는다. 프로젝트가 불분명하면 이름이나 경로만으로 귀속을 추정하지 않는다.
-- 작업에 맞춰 [조회 경로](../adr-management/references/context.md)를 선택한다. `har context`는 필요할 때 프로젝트 결정을 살펴보는 도구다. 공통 원칙의 분류와 프로젝트의 실제 채택 여부를 구분한다.
+- 작업에 맞춰 [조회 경로](../adr-management/references/context.md)를 선택한다. `har context`는 필요할 때 프로젝트 결정을 살펴보는 도구다.
 - 예시 ID는 실제 프로젝트의 문서 ID로 바꾼다. 기본 조회는 `har ADR-001`처럼 한다. 특정 시점은 `--at 2026-12-22T00:00:00Z`로 지정한다. 날짜만 주어지면 project.yaml의 timeZone(없으면 Asia/Seoul) 자정을 UTC로 변환한다.
 - `selection`이 `superseded`면 원래 결정과 `supersededBy`의 현재 결정을 구분하고 `replacementPath`로 근거를 찾는다. `retired`면 효력이 확정된 `retires` 결정으로 폐기된 것이므로 현행 결정으로 전달하지 않고 폐기한 결정을 함께 알린다. `needs_review`이면 어느 한 결정을 임의로 선택하지 않는다. 후보 수는 유효 결정 수와 다르다.
 - 조회 결과의 related는 이 결정이 가리키는 관계, referencedBy는 이 결정을 가리키는 프로젝트·공통 결정이다. 각 항목의 decision과 selection으로 상대 결정이 지금도 유효한지 함께 알린다. 중앙 DB 조회에는 같은 Topic의 reviews와 판본에 연결된 evidence 요약도 포함된다. 전제가 바뀌는 변경이면 referencedBy 중 dependsOn 항목부터 검토 대상으로 알린다.
-- 대안을 과거에 검토했는지는 `har alternative history --name "$NAME"`으로 찾는다. 공통 대안은 다른 프로젝트의 Review 사용 이력도 나온다. 이름이 같아도 설계가 다를 수 있으므로 design과 context를 비교한다. 용어·약어·코드값은 `har term find "$QUERY"`로 공통 정의를 먼저 확인한다. 공통 ADR 전체와 이 프로젝트의 적용 상태는 `har common list`, 채택과 분기 기록은 `har reference list`, 과거 판단 교정은 `har correction list`로 확인한다.
+- 대안을 과거에 검토했는지는 `har alternative history --name "$NAME"`으로 찾는다. 공통 대안은 다른 프로젝트의 Review 사용 이력도 나온다. 이름이 같아도 설계가 다를 수 있으므로 design과 context를 비교한다. 용어·약어·코드값은 `har term find "$QUERY"`로 공통 정의를 먼저 확인한다. 예전에 만든 공통 ADR은 `har common list`, 분기와 채택 기록은 `har reference list`, 과거 판단 교정은 `har correction list`로 확인한다.
 - 이전 판본과 당시 관계는 `har history ADR-002`으로 확인한다. 이유나 대안은 `har ADR-002 --revision "$REVISION_ID" --raw`로 판본 원문을 읽는다. 효력일이 없는 과거 기록은 적용 시점을 추측하지 않는다.
 - 사용자가 작업 중인 Markdown을 확인하려 하거나 DB를 사용할 수 없으면 `har --project "$PROJECT_ID" --docs "$ADR_DIR" ADR-001`로 지정한 문서만 임시 조회한다. 중앙 DB와 다른 결과가 나올 수 있음을 밝힌다. 실행 파일을 쓸 수 없으면 원문을 직접 확인한다.
 

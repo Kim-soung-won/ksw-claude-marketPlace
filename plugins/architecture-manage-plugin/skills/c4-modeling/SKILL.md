@@ -23,7 +23,7 @@ C4 모델은 **지금 구현된 구조**를 담고, ADR은 그 구조를 정한 
 - **결정의 원본을 확인한다.** 프로젝트에 `.architecture/project.yaml`이 있으면 `har context`의 projectRegistered를 확인한다. `har`를 실행할 수 없으면 `docs/adr`에 채택된 문서가 있는지로 판단한다. 실행 경로는 [adr-analysis](../adr-analysis/SKILL.md)를 따른다.
   - **등록된 프로젝트**: 결정·버린 대안·미결 설계 질문·용어는 [adr-management](../adr-management/SKILL.md)로 기록하고 `designIntent`의 `decisions`·`openQuestions`·`glossary`에는 새로 쓰지 않는다. 이미 들어 있는 항목은 참고만 하고 [옮기는 절차](../adr-management/references/import.md#c4-designintent-옮기기)를 제안한다.
   - **등록되지 않은 프로젝트**: 지금처럼 `designIntent`에 기록한다. 구조도를 그린다는 이유로 ADR 등록을 권하지 않는다.
-- **이유를 설명하거나 구조를 바꾸기 전에 ADR을 조회한다.** 등록된 프로젝트에서는 [adr-analysis](../adr-analysis/SKILL.md)로 관련 결정을 찾는다. C4 요소에 ADR ID를 적지 않는다. 찾지 못했으면 이유를 지어내지 않고 기록이 없다고 알린다.
+- **이유를 설명하거나 구조를 바꾸기 전에 ADR을 조회한다.** 등록된 프로젝트에서는 [adr-analysis](../adr-analysis/SKILL.md)로 관련 결정을 찾는다. 관련 ADR은 [참조 기준](../../resources/adr-links.md)에 따라 요소의 `adrs`에 적는다. 찾지 못했으면 이유를 지어내지 않고 기록이 없다고 알린다.
 
 ## 1. 초기화 (첫 턴에만)
 
@@ -58,6 +58,7 @@ C4 모델은 **지금 구현된 구조**를 담고, ADR은 그 구조를 정한 
 - **문서/스펙**(기획서·PRD·ADR): 시스템 경계·액터·구성요소·상호작용을 서술에서 추출
 - **API 스펙**(OpenAPI/GraphQL): 서비스·엔드포인트 그룹 → 컨테이너/컴포넌트, 외부 연동 → 외부 시스템
 - **인프라/배포 설정**: 서비스·DB·브로커 → 컨테이너, 배포 토폴로지 → deployment 레이어 초안
+- **DB 스키마·마이그레이션**: DB → 컨테이너 하나. 테이블은 컴포넌트로 만들지 않는다([기준](reference/schema-spec.md#노드-유형별-필수-필드))
 
 읽어 파악한 내용을 스펙에 맞는 노드로 변환해 **대상 파일에 저장**한다. 자료에 없는 것은
 추측하지 말고 비워 두고, 무엇이 비었는지 커버리지 표에 남겨 3단계 대화로 채운다.
